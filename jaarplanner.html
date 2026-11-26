@@ -1004,7 +1004,7 @@
 
                 <div id="sync-status-badge" class="sync-badge local" title="Synchronisatiestatus met Supabase">
                     <span class="sync-dot"></span>
-                    <span id="sync-status-text">Alleen lokaal</span>
+                    <span id="sync-status-text">Verbinden...</span>
                 </div>
 
                 <button type="button" class="btn-current-week" onclick="jumpToCurrentWeek(true)">
@@ -1084,7 +1084,7 @@
     <footer>
         <div class="footer-inner">
             <span><strong>Jaarplanner 2026-2027</strong> • Noorderpoort Stadskanaal • Onderdeel van ReJo Edu</span>
-            <span>Wijzigingen worden automatisch in je browser opgeslagen</span>
+            <span>Wijzigingen worden automatisch in Supabase en je browser opgeslagen</span>
         </div>
     </footer>
 
@@ -1196,7 +1196,7 @@
 
             <form id="supabase-form" onsubmit="saveSupabaseConfig(event)" class="modal-body">
                 <p class="helper-note">
-                    Vul je Supabase Project URL en anon public key in om lesblokken op te slaan in de tabel <strong>jaarplanning</strong>. Zonder configuratie werkt de planner lokaal in je browser.
+                    De Supabase URL en sleutel staan standaard ingevuld voor jouw database. Klik op <strong>Nu synchroniseren</strong> om direct de actuele gegevens op te halen of te versturen.
                 </p>
 
                 <div class="field">
@@ -1225,10 +1225,10 @@ create policy "Toegang jaarplanning" on public.jaarplanning
                 </div>
 
                 <div class="modal-foot" style="margin: 0.5rem -1.25rem -1.25rem;">
-                    <button type="button" class="btn-delete" onclick="clearSupabaseConfig()">Verbinding wissen</button>
+                    <button type="button" class="btn-delete" onclick="resetSupabaseConfig()">Standaard herstellen</button>
                     <div style="display:flex; gap:0.5rem; margin-left:auto;">
-                        <button type="button" class="btn-cancel" onclick="closeSupabaseModal()">Annuleren</button>
-                        <button type="submit" class="btn-save">Opslaan en synchroniseren</button>
+                        <button type="button" class="btn-cancel" onclick="closeSupabaseModal()">Sluiten</button>
+                        <button type="submit" class="btn-save">Nu synchroniseren</button>
                     </div>
                 </div>
             </form>
@@ -1399,13 +1399,12 @@ create policy "Toegang jaarplanning" on public.jaarplanning
         var SCHOOL_WEEKS = buildSchoolWeeks();
 
         // =========================================================
-        // 3. HUIDIGE WEEK DETECTEREN & OPSLAG
+        // 3. HUIDIGE WEEK DETECTEREN & VASTE SUPABASE OPSLAG
         // =========================================================
         function findCurrentWeekIndex() {
             var now = new Date();
             var todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
 
-            // 1. Exacte match op kalenderweek binnen schooljaar 2026-2027
             for (var i = 0; i < SCHOOL_WEEKS.length; i++) {
                 var w = SCHOOL_WEEKS[i];
                 var startMid = new Date(w.startDate.getFullYear(), w.startDate.getMonth(), w.startDate.getDate(), 0, 0, 0);
@@ -1415,7 +1414,6 @@ create policy "Toegang jaarplanning" on public.jaarplanning
                 }
             }
 
-            // 2. Valt de datum ervoor (bijv. voorjaar/zomer 2026), match dan op ISO weeknummer of start bij week 36
             var currentIso = getISOWeekNumber(todayMid);
             for (var j = 0; j < SCHOOL_WEEKS.length; j++) {
                 if (SCHOOL_WEEKS[j].weekNo === currentIso) {
@@ -1425,9 +1423,14 @@ create policy "Toegang jaarplanning" on public.jaarplanning
             return 0;
         }
 
+        var DEFAULT_SUPABASE = {
+            url: 'https://zusxpspppahpnnwehyly.supabase.co',
+            anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1c3hwc3BwcGFocG5ud2VoeWx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDA3MzgsImV4cCI6MjExMTExNjczOH0.HPSdk62AiHW6N2OL0d6O31taAecip4Lx1BntG8o6NTQ'
+        };
+
         var CURRENT_WEEK_INDEX = findCurrentWeekIndex();
         var STORAGE_KEY = 'np_jaarplanner_26_27_v3';
-        var SUPABASE_CONFIG_KEY = 'np_jaarplanner_supabase_cfg_v1';
+        var SUPABASE_CONFIG_KEY = 'np_jaarplanner_supabase_cfg_v2';
         var SUPABASE_TABLE = 'jaarplanning';
         var memFallback = null;
         var lessons = [];
@@ -1435,8 +1438,8 @@ create policy "Toegang jaarplanning" on public.jaarplanning
         var activeClass = 'ALL';
         var currentView = 'year';
         var focusWeekIndex = CURRENT_WEEK_INDEX;
-        var supabaseConfig = { url: '', anonKey: '' };
-        var syncState = 'local'; // 'synced' | 'local' | 'error'
+        var supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
+        var syncState = 'local';
 
         function setSyncStatus(state, customText) {
             syncState = state;
@@ -1462,14 +1465,16 @@ create policy "Toegang jaarplanning" on public.jaarplanning
             if (raw) {
                 try {
                     var parsed = JSON.parse(raw);
-                    supabaseConfig = {
-                        url: (parsed && parsed.url ? String(parsed.url) : '').trim().replace(/\/+$/, ''),
-                        anonKey: (parsed && parsed.anonKey ? String(parsed.anonKey) : '').trim()
-                    };
-                } catch (e) {
-                    supabaseConfig = { url: '', anonKey: '' };
-                }
+                    var savedUrl = (parsed && parsed.url ? String(parsed.url) : '').trim().replace(/\/+$/, '');
+                    var savedKey = (parsed && parsed.anonKey ? String(parsed.anonKey) : '').trim();
+                    if (savedUrl && savedKey && savedKey.indexOf('eyJ') === 0) {
+                        supabaseConfig = { url: savedUrl, anonKey: savedKey };
+                        return;
+                    }
+                } catch (e) {}
             }
+            supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
+            persistSupabaseConfig();
         }
 
         function persistSupabaseConfig() {
@@ -1608,12 +1613,12 @@ create policy "Toegang jaarplanning" on public.jaarplanning
             }
         }
 
-        function clearSupabaseConfig() {
-            supabaseConfig = { url: '', anonKey: '' };
+        function resetSupabaseConfig() {
+            supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
             persistSupabaseConfig();
-            closeSupabaseModal();
-            setSyncStatus('local');
-            showToast('Supabase verbinding gewist; alleen lokaal actief');
+            document.getElementById('sb-url').value = supabaseConfig.url;
+            document.getElementById('sb-key').value = supabaseConfig.anonKey;
+            saveSupabaseConfig();
         }
 
         function writeLocalLessons(list) {
@@ -2160,10 +2165,9 @@ create policy "Toegang jaarplanning" on public.jaarplanning
         async function init() {
             loadSupabaseConfig();
             loadLessons();
-            setSyncStatus(hasSupabaseConfigured() ? 'local' : 'local', hasSupabaseConfigured() ? 'Verbinden...' : 'Alleen lokaal');
+            setSyncStatus('local', 'Verbinden...');
             renderFilterChips();
 
-            // Vul dropdowns en checkboxes
             var opts = SCHOOL_WEEKS.map(function(w) {
                 var lbl = w.isVacation
                     ? 'Week ' + w.weekNo + ' (' + w.dates.range + ') - ' + w.vacationLabel
@@ -2189,6 +2193,8 @@ create policy "Toegang jaarplanning" on public.jaarplanning
                         lessons = remoteLessons;
                         writeLocalLessons(lessons);
                         renderApp();
+                    } else if (lessons && lessons.length > 0) {
+                        await upsertLessonsToSupabase(lessons);
                     }
                     setSyncStatus('synced');
                 } catch (err) {
@@ -2196,7 +2202,6 @@ create policy "Toegang jaarplanning" on public.jaarplanning
                 }
             }
 
-            // Direct bij openen naar de huidige week scrollen
             setTimeout(function() {
                 var el = document.getElementById('week-card-' + CURRENT_WEEK_INDEX);
                 if (el) {
@@ -2208,4 +2213,4 @@ create policy "Toegang jaarplanning" on public.jaarplanning
         init();
     </script>
 </body>
-</html></selection-tag>
+</html>
