@@ -19,7 +19,7 @@ function writeStore(key, val) {
 // 2. Standaard configuratie
 var STORAGE_KEY = 'rejo_edu_portal_v4';
 var defaultConfig = {
-  planningUrl: 'planning.html',
+  planningUrl: 'jaarplanner.html',
   skilltrackUrl: 'https://rejo-edu.github.io/skilltrack/',
   keuzedelenUrl: 'https://rejo-edu.github.io/',
   pinCode: '',
@@ -323,7 +323,7 @@ function addQuoteFromSettings() {
 }
 
 function saveSettings() {
-  config.planningUrl = document.getElementById('inp-planning').value.trim() || 'planning.html';
+  config.planningUrl = document.getElementById('inp-planning').value.trim() || 'jaarplanner.html';
   config.skilltrackUrl = document.getElementById('inp-skilltrack').value.trim() || 'https://rejo-edu.github.io/skilltrack/';
   config.keuzedelenUrl = document.getElementById('inp-keuzedelen').value.trim() || 'https://rejo-edu.github.io/';
   config.pinCode = document.getElementById('inp-pin').value.trim();
