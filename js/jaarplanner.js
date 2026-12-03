@@ -201,6 +201,10 @@ var focusWeekIndex = CURRENT_WEEK_INDEX;
 var filtersCollapsed = false;
 var supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
 
+function isNoteItem(item) {
+  return Boolean(item && item.itemType === 'note');
+}
+
 function syncStickyOffsets() {
   var topbar = document.getElementById('main-topbar');
   if (topbar) {
@@ -279,7 +283,7 @@ function toSupabaseRow(lesson) {
     id: String(lesson.id),
     week_index: Number(lesson.weekIndex) || 0,
     day: String(lesson.day || ''),
-    subject: String(lesson.subject || 'Algemeen'),
+    subject: String(lesson.subject || (isNoteItem(lesson) ? 'Agendapunt' : 'Algemeen')),
     payload: lesson,
     updated_at: new Date().toISOString()
   };
@@ -369,6 +373,7 @@ function generateDefaultLessons() {
 
       arr.push({
         id: 'les-' + w.index + '-' + slot.slotId + '-' + (seq++),
+        itemType: 'lesson',
         weekIndex: w.index,
         slotId: slot.slotId,
         day: slot.day,
@@ -506,19 +511,24 @@ function jumpToPeriod(period) {
   }
 }
 
-function matchesFilter(lesson) {
+function matchesFilter(item) {
   var q = (document.getElementById('search-input').value || '').toLowerCase().trim();
   var per = document.getElementById('period-select').value;
 
   if (per !== 'all') {
-    var wk = SCHOOL_WEEKS[lesson.weekIndex];
+    var wk = SCHOOL_WEEKS[item.weekIndex];
     if (!wk || wk.period !== per) return false;
   }
-  if (activeSubject !== 'ALL' && lesson.subject !== activeSubject) return false;
-  if (activeClass !== 'ALL' && (!lesson.classes || lesson.classes.indexOf(activeClass) === -1)) return false;
+
+  if (isNoteItem(item)) {
+    if (activeSubject !== 'ALL' || activeClass !== 'ALL') return false;
+  } else {
+    if (activeSubject !== 'ALL' && item.subject !== activeSubject) return false;
+    if (activeClass !== 'ALL' && (!item.classes || item.classes.indexOf(activeClass) === -1)) return false;
+  }
 
   if (q) {
-    var hay = [lesson.title, lesson.note, lesson.subject, (lesson.classes || []).join(' ')].join(' ').toLowerCase();
+    var hay = [item.title, item.note, item.subject, item.author, (item.classes || []).join(' ')].join(' ').toLowerCase();
     if (hay.indexOf(q) === -1) return false;
   }
   return true;
@@ -528,14 +538,18 @@ function updateStats() {
   var filtered = lessons.filter(matchesFilter);
   var hrs = 0;
   var filled = 0;
+  var totalLessons = 0;
+
   filtered.forEach(function(l) {
+    if (isNoteItem(l)) return;
+    totalLessons++;
     hrs += Number(l.hours) || 0;
     if ((l.title && l.title.trim() !== '') || l.status === 'prepared' || l.status === 'done') {
       filled++;
     }
   });
   document.getElementById('stat-hours').textContent = hrs + ' uur';
-  document.getElementById('stat-progress').textContent = filled + ' / ' + filtered.length;
+  document.getElementById('stat-progress').textContent = filled + ' / ' + totalLessons;
 }
 
 function renderApp() {
@@ -625,20 +639,45 @@ function renderDayCol(week, dayKey, dayName, dateStr, wkLessons) {
     '</div>';
   }
 
-  var dayLessons = wkLessons
+  var dayItems = wkLessons
     .filter(function(l) { return l.day === dayKey; })
-    .sort(function(a, b) { return (a.time || '').localeCompare(b.time || ''); });
+    .sort(function(a, b) {
+      var aNote = isNoteItem(a) ? 1 : 0;
+      var bNote = isNoteItem(b) ? 1 : 0;
+      if (aNote !== bNote) return aNote - bNote;
+      return (a.time || '').localeCompare(b.time || '');
+    });
 
-  var cardsHtml = dayLessons.length === 0
+  var cardsHtml = dayItems.length === 0
     ? '<div style="font-size:0.75rem; color:#9CA3AF; font-style:italic; padding:0.4rem 0;">Geen lessen binnen filter</div>'
-    : dayLessons.map(renderLessonCard).join('');
+    : dayItems.map(function(item) {
+        return isNoteItem(item) ? renderNoteCard(item) : renderLessonCard(item);
+      }).join('');
 
   return '<div class="day-col">' +
     '<div class="day-head">' +
       '<span>' + dayName + '<span class="day-date">' + esc(dateStr) + '</span></span>' +
-      '<button type="button" class="icon-btn" onclick="openModal(' + week.index + ', \'' + dayKey + '\')" title="Extra activiteit">+</button>' +
+      '<button type="button" class="icon-btn" onclick="openModal(' + week.index + ', \'' + dayKey + '\')" title="Les of agendapunt toevoegen">+</button>' +
     '</div>' +
     '<div class="lessons-stack">' + cardsHtml + '</div>' +
+  '</div>';
+}
+
+function renderNoteCard(item) {
+  var checked = Boolean(item.checked);
+  var metaParts = ['<span class="note-tag">Agendapunt</span>'];
+  if (item.time) metaParts.push('<span>' + esc(item.time) + '</span>');
+  if (item.author) metaParts.push('<span>• ' + esc(item.author) + '</span>');
+
+  return '<div class="note-card' + (checked ? ' is-checked' : '') + '" onclick="editLesson(\'' + item.id + '\')" title="Klik om agendapunt te bewerken">' +
+    '<div class="note-card-row">' +
+      '<input type="checkbox" class="note-check" ' + (checked ? 'checked' : '') + ' onclick="event.stopPropagation()" onchange="toggleNoteCheck(\'' + item.id + '\', this.checked)" title="Markeer als afgehandeld">' +
+      '<div class="note-body">' +
+        '<div class="note-meta">' + metaParts.join('') + '</div>' +
+        '<div class="note-title">' + esc(item.title || 'Agendapunt') + '</div>' +
+        (item.note ? '<div class="note-text">' + esc(item.note) + '</div>' : '') +
+      '</div>' +
+    '</div>' +
   '</div>';
 }
 
@@ -720,16 +759,41 @@ function selectFocusWeek(idx) {
 }
 
 // =========================================================
-// 7. BEWERKEN MODAL & EXPORT
+// 7. BEWERKEN MODAL, AFVINKEN & EXPORT
 // =========================================================
+function syncModalItemType() {
+  var isNote = document.getElementById('type-note').checked;
+  var lessonFields = document.getElementById('lesson-fields');
+  var noteFields = document.getElementById('note-fields');
+  var urlField = document.getElementById('url-field');
+  var titleLabel = document.getElementById('label-form-title');
+  var titleInput = document.getElementById('form-title');
+
+  if (isNote) {
+    lessonFields.classList.add('hidden');
+    noteFields.classList.remove('hidden');
+    urlField.classList.add('hidden');
+    titleLabel.textContent = 'Agendapunt of actiepunt';
+    titleInput.placeholder = 'Bijv. Cijfers invoeren of Overleg collega';
+  } else {
+    lessonFields.classList.remove('hidden');
+    noteFields.classList.add('hidden');
+    urlField.classList.remove('hidden');
+    titleLabel.textContent = 'Lesonderwerp / Thema';
+    titleInput.placeholder = 'Bijv. Doelgroep bepalen of Gastles';
+  }
+}
+
 function openModal(wkIdx, dayKey) {
   document.getElementById('lesson-form').reset();
   document.getElementById('edit-id').value = '';
-  document.getElementById('modal-title').textContent = 'Extra les of activiteit';
+  document.getElementById('modal-title').textContent = 'Toevoegen aan dag';
   document.getElementById('btn-delete').style.display = 'none';
   document.getElementById('form-week').value = (wkIdx !== undefined && wkIdx !== null) ? wkIdx : CURRENT_WEEK_INDEX;
   document.getElementById('form-day').value = dayKey || 'wo';
   document.getElementById('form-status').value = 'prepared';
+  document.getElementById('type-lesson').checked = true;
+  syncModalItemType();
 
   var cbs = document.querySelectorAll('input[name="cls-cb"]');
   cbs.forEach(function(cb) { cb.checked = (activeClass !== 'ALL' && cb.value === activeClass); });
@@ -741,23 +805,43 @@ function editLesson(id) {
   var les = lessons.find(function(l) { return l.id === id; });
   if (!les) return;
 
+  var isNote = isNoteItem(les);
   document.getElementById('edit-id').value = les.id;
-  document.getElementById('modal-title').textContent = 'Lesblok bewerken';
+  document.getElementById('modal-title').textContent = isNote ? 'Agendapunt bewerken' : 'Lesblok bewerken';
   document.getElementById('btn-delete').style.display = 'inline-block';
   document.getElementById('form-week').value = les.weekIndex;
   document.getElementById('form-day').value = les.day;
-  document.getElementById('form-subject').value = les.subject;
-  document.getElementById('form-time').value = les.time || '';
-  document.getElementById('form-hours').value = String(les.hours !== undefined ? les.hours : 1);
-  document.getElementById('form-status').value = les.status || 'open';
+  document.getElementById('type-note').checked = isNote;
+  document.getElementById('type-lesson').checked = !isNote;
+  syncModalItemType();
+
+  if (isNote) {
+    document.getElementById('form-note-time').value = les.time || '';
+    document.getElementById('form-author').value = les.author || '';
+  } else {
+    document.getElementById('form-subject').value = les.subject || 'Algemeen';
+    document.getElementById('form-time').value = les.time || '';
+    document.getElementById('form-hours').value = String(les.hours !== undefined ? les.hours : 1);
+    document.getElementById('form-status').value = les.status || 'open';
+    document.getElementById('form-url').value = les.url || '';
+
+    var cbs = document.querySelectorAll('input[name="cls-cb"]');
+    cbs.forEach(function(cb) { cb.checked = (les.classes || []).indexOf(cb.value) !== -1; });
+  }
+
   document.getElementById('form-title').value = les.title || '';
   document.getElementById('form-note').value = les.note || '';
-  document.getElementById('form-url').value = les.url || '';
-
-  var cbs = document.querySelectorAll('input[name="cls-cb"]');
-  cbs.forEach(function(cb) { cb.checked = (les.classes || []).indexOf(cb.value) !== -1; });
 
   document.getElementById('lesson-modal').classList.remove('hidden');
+}
+
+function toggleNoteCheck(id, checked) {
+  var item = lessons.find(function(l) { return l.id === id; });
+  if (!item) return;
+  item.checked = Boolean(checked);
+  saveLessons(false, [item]);
+  renderApp();
+  showToast(item.checked ? 'Agendapunt afgevinkt' : 'Agendapunt weer open');
 }
 
 function closeModal() {
@@ -767,31 +851,50 @@ function closeModal() {
 function saveLesson(e) {
   e.preventDefault();
   var id = document.getElementById('edit-id').value;
-  var selectedCls = [];
-  document.querySelectorAll('input[name="cls-cb"]:checked').forEach(function(cb) { selectedCls.push(cb.value); });
+  var existing = id ? lessons.find(function(l) { return l.id === id; }) : null;
+  var isNote = document.getElementById('type-note').checked;
 
-  var data = {
-    weekIndex: parseInt(document.getElementById('form-week').value, 10),
-    day: document.getElementById('form-day').value,
-    subject: document.getElementById('form-subject').value,
-    time: document.getElementById('form-time').value.trim(),
-    hours: parseInt(document.getElementById('form-hours').value, 10) || 0,
-    status: document.getElementById('form-status').value,
-    classes: selectedCls,
-    title: document.getElementById('form-title').value.trim(),
-    note: document.getElementById('form-note').value.trim(),
-    url: document.getElementById('form-url').value.trim()
-  };
+  var data;
+  if (isNote) {
+    data = {
+      itemType: 'note',
+      weekIndex: parseInt(document.getElementById('form-week').value, 10),
+      day: document.getElementById('form-day').value,
+      time: document.getElementById('form-note-time').value.trim(),
+      author: document.getElementById('form-author').value.trim(),
+      title: document.getElementById('form-title').value.trim() || 'Agendapunt',
+      note: document.getElementById('form-note').value.trim(),
+      checked: existing ? Boolean(existing.checked) : false,
+      hours: 0,
+      subject: 'Agendapunt',
+      classes: [],
+      url: ''
+    };
+  } else {
+    var selectedCls = [];
+    document.querySelectorAll('input[name="cls-cb"]:checked').forEach(function(cb) { selectedCls.push(cb.value); });
+
+    data = {
+      itemType: 'lesson',
+      weekIndex: parseInt(document.getElementById('form-week').value, 10),
+      day: document.getElementById('form-day').value,
+      subject: document.getElementById('form-subject').value,
+      time: document.getElementById('form-time').value.trim(),
+      hours: parseInt(document.getElementById('form-hours').value, 10) || 0,
+      status: document.getElementById('form-status').value,
+      classes: selectedCls,
+      title: document.getElementById('form-title').value.trim(),
+      note: document.getElementById('form-note').value.trim(),
+      url: document.getElementById('form-url').value.trim()
+    };
+  }
 
   var savedRecord = null;
-  if (id) {
-    var idx = lessons.findIndex(function(l) { return l.id === id; });
-    if (idx !== -1) {
-      for (var k in data) lessons[idx][k] = data[k];
-      savedRecord = lessons[idx];
-    }
+  if (existing) {
+    for (var k in data) existing[k] = data[k];
+    savedRecord = existing;
   } else {
-    data.id = 'les-' + Date.now();
+    data.id = (isNote ? 'punt-' : 'les-') + Date.now();
     lessons.push(data);
     savedRecord = data;
   }
@@ -809,7 +912,7 @@ function deleteLesson() {
   deleteLessonFromSupabase(id);
   closeModal();
   renderApp();
-  showToast('Lesblok verwijderd');
+  showToast('Item verwijderd');
 }
 
 function csvCell(val) {
@@ -824,15 +927,18 @@ function dayLabel(dayKey) {
   return dayKey || '';
 }
 
-function statusLabel(st) {
-  if (st === 'done') return 'Gegeven';
-  if (st === 'prepared') return 'Voorbereid';
+function statusLabel(l) {
+  if (isNoteItem(l)) {
+    return l.checked ? 'Afgevinkt' : 'Open agendapunt';
+  }
+  if (l.status === 'done') return 'Gegeven';
+  if (l.status === 'prepared') return 'Voorbereid';
   return 'Nog invullen';
 }
 
 function exportExcel() {
   var filtered = lessons.filter(matchesFilter);
-  var headers = ['Week', 'Lesweek', 'Periode', 'Datum', 'Dag', 'Tijd', 'Uren', 'Vak', 'Klassen', 'Onderwerp', 'Notitie', 'Status', 'Link'];
+  var headers = ['Week', 'Lesweek', 'Periode', 'Datum', 'Dag', 'Tijd', 'Uren', 'Vak / Type', 'Klassen', 'Onderwerp / Agendapunt', 'Notitie', 'Status', 'Door', 'Link'];
   var lines = [headers.map(csvCell).join(';')];
 
   filtered.forEach(function(l) {
@@ -845,12 +951,13 @@ function exportExcel() {
       datum,
       dayLabel(l.day),
       l.time || '',
-      l.hours || 0,
-      l.subject || '',
+      isNoteItem(l) ? 0 : (l.hours || 0),
+      isNoteItem(l) ? 'Agendapunt' : (l.subject || ''),
       (l.classes || []).join(', '),
       l.title || '',
       l.note || '',
-      statusLabel(l.status),
+      statusLabel(l),
+      l.author || '',
       l.url || ''
     ];
     lines.push(row.map(csvCell).join(';'));
