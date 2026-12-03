@@ -18,7 +18,6 @@
           <span>← ReJo Edu Portaal</span>
         </a>
         <div class="brand-divider"></div>
-        <div class="np-logo">NP</div>
         <div class="title-block">
           <h1>
             <span>Jaarplanner 2026-2027</span>
@@ -43,11 +42,6 @@
           </div>
         </div>
 
-        <div id="sync-status-badge" class="sync-badge local" title="Synchronisatiestatus met Supabase">
-          <span class="sync-dot"></span>
-          <span id="sync-status-text">Verbinden...</span>
-        </div>
-
         <button type="button" class="btn-current-week" onclick="jumpToCurrentWeek(true)">
           <span>Huidige week</span>
         </button>
@@ -56,12 +50,8 @@
           <span>+ Extra les</span>
         </button>
 
-        <button type="button" class="btn-header-dark" onclick="openSupabaseModal()">
-          <span>Database</span>
-        </button>
-
-        <button type="button" class="btn-header-dark" onclick="exportBackup()" title="Download backup van je jaarplanning">
-          <span>Backup</span>
+        <button type="button" class="btn-header-dark" onclick="exportExcel()" title="Exporteer de planning naar een Excel-bestand">
+          <span>Exporteer Excel</span>
         </button>
       </div>
     </div>
@@ -225,61 +215,8 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       SUPABASE VERBINDING MODAL
-       ========================================================= -->
-  <div id="supabase-modal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>Supabase Koppeling (tabel: jaarplanning)</h3>
-        <button type="button" onclick="closeSupabaseModal()" style="background:none; border:none; color:#9CA3AF; font-size:1.3rem; cursor:pointer;">&times;</button>
-      </div>
-
-      <form id="supabase-form" onsubmit="saveSupabaseConfig(event)" class="modal-body">
-        <p class="helper-note">
-          De Supabase URL en sleutel staan standaard ingevuld voor jouw database. Klik op <strong>Nu synchroniseren</strong> om direct de actuele gegevens op te halen of te versturen.
-        </p>
-
-        <div class="field">
-          <label for="sb-url">Supabase Project URL</label>
-          <input type="url" id="sb-url" placeholder="https://jouw-project.supabase.co">
-        </div>
-
-        <div class="field">
-          <label for="sb-key">Supabase anon key</label>
-          <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-        </div>
-
-        <div class="field">
-          <label>SQL voor tabel jaarplanning (eenmalig uitvoeren in Supabase SQL Editor)</label>
-          <div class="sql-snippet">create table if not exists public.jaarplanning (
-  id text primary key,
-  week_index integer not null,
-  day text not null,
-  subject text not null,
-  payload jsonb not null,
-  updated_at timestamptz default now()
-);
-alter table public.jaarplanning enable row level security;
-create policy "Toegang jaarplanning" on public.jaarplanning
-  for all using (true) with check (true);</div>
-        </div>
-
-        <div class="modal-foot" style="margin: 0.5rem -1.25rem -1.25rem;">
-          <button type="button" class="btn-delete" onclick="resetSupabaseConfig()">Standaard herstellen</button>
-          <div style="display:flex; gap:0.5rem; margin-left:auto;">
-            <button type="button" class="btn-cancel" onclick="closeSupabaseModal()">Sluiten</button>
-            <button type="submit" class="btn-save">Nu synchroniseren</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div id="toast" class="toast">Opgeslagen</div>
 
   <script src="js/jaarplanner.js"></script>
 </body>
 </html>
-
-Welk idee wil je hierna oppakken voor het dashboard of de jaarplanning?
