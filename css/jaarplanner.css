@@ -532,15 +532,24 @@ body {
 }
 
 /* =========================================================
-   6. WERKDAGEN GRID (MA / DI / WO / DO / VR)
+   6. WERKDAGEN GRID (DYNAMISCH AANTAL ZICHTBARE DAGEN)
    ========================================================= */
 .days-grid {
   display: grid;
   grid-template-columns: 1fr;
 }
 
-@media (min-width: 980px) {
-  .days-grid {
+@media (min-width: 820px) {
+  .days-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .days-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .days-grid.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .days-grid.cols-5 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .day-col + .day-col {
@@ -549,12 +558,12 @@ body {
 }
 
 .day-col {
-  padding: 0.7rem;
+  padding: 0.75rem;
   min-height: 115px;
   border-top: 1px solid var(--border-color);
 }
 
-@media (min-width: 980px) {
+@media (min-width: 820px) {
   .day-col {
     border-top: none;
   }
@@ -576,7 +585,7 @@ body {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 0.55rem;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 800;
 }
 
@@ -593,6 +602,7 @@ body {
   background: #F3F4F6;
   padding: 0.08rem 0.38rem;
   border-radius: 5px;
+  margin-left: 0.35rem;
 }
 
 .holiday-notice {
@@ -825,6 +835,13 @@ body {
 
 .lesson-link:hover {
   background: #DBEAFE;
+}
+
+.empty-week-msg {
+  padding: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
 }
 
 .focus-bar {
