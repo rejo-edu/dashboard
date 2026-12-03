@@ -18,6 +18,7 @@
   --radius-md: 10px;
   --shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.05);
   --shadow-md: 0 10px 25px rgba(17, 24, 39, 0.12);
+  --topbar-height: 74px;
 }
 
 * {
@@ -92,16 +93,6 @@ body {
   width: 1px;
   height: 28px;
   background: #374151;
-}
-
-.np-logo {
-  background: var(--np-yellow);
-  color: var(--np-black);
-  font-weight: 900;
-  font-size: 0.95rem;
-  padding: 0.42rem 0.65rem;
-  border-radius: 8px;
-  letter-spacing: -0.02em;
 }
 
 .title-block h1 {
@@ -200,89 +191,25 @@ body {
   background: #374151;
 }
 
-.sync-badge {
-  background: var(--np-dark);
-  border: 1px solid #374151;
-  border-radius: var(--radius-md);
-  padding: 0.48rem 0.8rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: #E5E7EB;
-}
-
-.sync-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #9CA3AF;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.sync-badge.synced {
-  border-color: rgba(140, 198, 63, 0.55);
-  color: #ECFCCB;
-}
-
-.sync-badge.synced .sync-dot {
-  background: var(--rejo-green);
-}
-
-.sync-badge.local {
-  border-color: rgba(255, 209, 0, 0.45);
-  color: #FEF08A;
-}
-
-.sync-badge.local .sync-dot {
-  background: var(--np-yellow);
-}
-
-.sync-badge.error {
-  border-color: rgba(248, 113, 113, 0.65);
-  color: #FECACA;
-}
-
-.sync-badge.error .sync-dot {
-  background: #EF4444;
-}
-
-.sql-snippet {
-  background: #111827;
-  color: #E5E7EB;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.72rem;
-  padding: 0.75rem;
-  border-radius: 9px;
-  overflow-x: auto;
-  white-space: pre;
-  line-height: 1.45;
-}
-
-.helper-note {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-  line-height: 1.45;
-}
-
 /* =========================================================
-   3. FILTERBALK & WEERGAVE CONTROLS
+   3. MEESCROLLENDE & INKLAPBARE FILTERBALK
    ========================================================= */
 .filter-bar {
   background: #FFFFFF;
   border-bottom: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.06);
+  position: sticky;
+  top: var(--topbar-height);
+  z-index: 35;
 }
 
 .filter-inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0.75rem 1.25rem;
+  padding: 0.65rem 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.55rem;
 }
 
 .filter-row-top {
@@ -338,6 +265,50 @@ body {
 .input-control:focus {
   border-color: var(--np-black);
   background: #FFFFFF;
+}
+
+.btn-filter-toggle {
+  background: #F3F4F6;
+  border: 1px solid #D1D5DB;
+  color: var(--np-black);
+  border-radius: 8px;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-filter-toggle:hover {
+  background: #E5E7EB;
+  border-color: #9CA3AF;
+}
+
+.filter-count-badge {
+  background: var(--np-black);
+  color: var(--np-yellow);
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+}
+
+.filter-count-badge.hidden {
+  display: none;
+}
+
+.filter-chips-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.15rem;
+}
+
+.filter-chips-wrapper.collapsed {
+  display: none;
 }
 
 .chip-row {
@@ -433,7 +404,7 @@ body {
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
-  scroll-margin-top: 135px;
+  scroll-margin-top: 220px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -549,7 +520,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  scroll-margin-top: 135px;
+  scroll-margin-top: 220px;
 }
 
 .vacation-card.is-current-week {
@@ -640,7 +611,6 @@ body {
   transform: translateY(-1px);
 }
 
-/* Statuskleuren voor het hele lesblok */
 .lesson-card.status-prepared {
   background: #FFFBEB;
   border-color: #FCD34D;
@@ -758,7 +728,6 @@ body {
   background: #DBEAFE;
 }
 
-/* Focus Week Balk */
 .focus-bar {
   background: #FFFFFF;
   border: 1.5px solid var(--border-color);
