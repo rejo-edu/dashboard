@@ -631,11 +631,13 @@ body {
   border-radius: 10px;
   padding: 0.6rem 0.7rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
 }
 
 .lesson-card:hover {
   border-color: var(--np-black);
+  transform: translateY(-1px);
 }
 
 /* Statuskleuren voor het hele lesblok */
@@ -659,26 +661,6 @@ body {
   border-color: #A7F3D0;
 }
 
-.status-pill-tag {
-  font-size: 0.64rem;
-  font-weight: 800;
-  padding: 0.1rem 0.42rem;
-  border-radius: 999px;
-  margin-left: 0.35rem;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-.status-pill-tag.prepared {
-  background: #FDE68A;
-  color: #78350F;
-}
-
-.status-pill-tag.done {
-  background: #A7F3D0;
-  color: #064E3B;
-}
-
 .lesson-top {
   display: flex;
   align-items: center;
@@ -698,14 +680,22 @@ body {
   margin-right: 0.3rem;
 }
 
-.lesson-actions {
-  display: flex;
-  gap: 0.25rem;
+.edit-pencil {
+  color: #6B7280;
+  font-size: 0.78rem;
+  line-height: 1;
+  padding: 0.15rem 0.3rem;
+  border-radius: 6px;
+}
+
+.lesson-card:hover .edit-pencil {
+  color: var(--np-black);
+  background: rgba(255, 209, 0, 0.35);
 }
 
 .icon-btn {
-  background: rgba(243, 244, 246, 0.9);
-  border: 1px solid rgba(209, 213, 219, 0.7);
+  background: #F3F4F6;
+  border: none;
   border-radius: 5px;
   padding: 0.18rem 0.4rem;
   font-size: 0.68rem;
@@ -716,7 +706,6 @@ body {
 
 .icon-btn:hover {
   background: var(--np-yellow);
-  border-color: var(--np-yellow);
   color: var(--np-black);
 }
 
@@ -748,21 +737,15 @@ body {
   font-size: 0.82rem;
   font-weight: 800;
   color: var(--np-black);
-  cursor: pointer;
-}
-
-.lesson-title:hover {
-  text-decoration: underline;
 }
 
 .lesson-placeholder {
   font-size: 0.76rem;
   color: #9CA3AF;
   font-style: italic;
-  cursor: pointer;
 }
 
-.lesson-placeholder:hover {
+.lesson-card:hover .lesson-placeholder {
   color: var(--np-black);
 }
 
