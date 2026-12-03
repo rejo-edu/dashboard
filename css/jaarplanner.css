@@ -680,19 +680,6 @@ body {
   margin-right: 0.3rem;
 }
 
-.edit-pencil {
-  color: #6B7280;
-  font-size: 0.78rem;
-  line-height: 1;
-  padding: 0.15rem 0.3rem;
-  border-radius: 6px;
-}
-
-.lesson-card:hover .edit-pencil {
-  color: var(--np-black);
-  background: rgba(255, 209, 0, 0.35);
-}
-
 .icon-btn {
   background: #F3F4F6;
   border: none;
