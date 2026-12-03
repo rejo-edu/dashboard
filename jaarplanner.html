@@ -24,7 +24,7 @@
             <span class="badge-location">Stadskanaal • Ondernemer Handel &amp; VSO</span>
           </h1>
           <div class="title-sub">
-            Docent René de Jonge • Lesdagen Ma / Wo / Vr • <span id="header-active-week" style="color: var(--np-yellow); font-weight: 700;">Week laden...</span>
+            Docent René de Jonge • Lesdagen Ma / Wo / Vr • Werkdagen Ma t/m Vr • <span id="header-active-week" style="color: var(--np-yellow); font-weight: 700;">Week laden...</span>
           </div>
         </div>
       </div>
@@ -141,7 +141,7 @@
         <div class="field">
           <label>Type item</label>
           <div class="type-switch">
-            <label class="type-option">
+            <label class="type-option" id="type-lesson-option">
               <input type="radio" name="item-type" id="type-lesson" value="lesson" checked onchange="syncModalItemType()">
               <span>Lesblok</span>
             </label>
@@ -158,10 +158,12 @@
             <select id="form-week" required></select>
           </div>
           <div class="field">
-            <label for="form-day">Lesdag</label>
+            <label for="form-day">Dag</label>
             <select id="form-day" required>
               <option value="ma">Maandag</option>
+              <option value="di">Dinsdag</option>
               <option value="wo">Woensdag</option>
+              <option value="do">Donderdag</option>
               <option value="vr">Vrijdag</option>
             </select>
           </div>
