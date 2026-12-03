@@ -13,6 +13,14 @@ var SUBJECTS = [
 
 var CLASSES = ['O6OH4', 'O5OH4', 'O4OH4', 'O6VSO', 'B6OH4', 'B6VSO'];
 
+var WORKDAYS = [
+  { key: 'ma', label: 'Maandag', teaching: true },
+  { key: 'di', label: 'Dinsdag', teaching: false },
+  { key: 'wo', label: 'Woensdag', teaching: true },
+  { key: 'do', label: 'Donderdag', teaching: false },
+  { key: 'vr', label: 'Vrijdag', teaching: true }
+];
+
 var TIMETABLE = [
   { slotId: 'ma-1', day: 'ma', time: '12:40 - 13:30', hours: 1, subject: 'Ondernemerstheorie', classes: ['B6OH4', 'B6VSO'] },
   { slotId: 'ma-2', day: 'ma', time: '13:30 - 14:20', hours: 1, subject: 'Ondernemersvaardigheden', classes: ['B6OH4', 'B6VSO'] },
@@ -85,7 +93,9 @@ function buildSchoolWeeks() {
 
   for (var i = 0; i < 53; i++) {
     var curMon = new Date(mon);
+    var curTue = new Date(mon); curTue.setDate(curMon.getDate() + 1);
     var curWed = new Date(mon); curWed.setDate(curMon.getDate() + 2);
+    var curThu = new Date(mon); curThu.setDate(curMon.getDate() + 3);
     var curFri = new Date(mon); curFri.setDate(curMon.getDate() + 4);
     var curSun = new Date(mon); curSun.setDate(curMon.getDate() + 6);
 
@@ -111,7 +121,7 @@ function buildSchoolWeeks() {
 
     if (!isVacation) lesWeekCount++;
 
-    var holidays = { ma: null, wo: null, vr: null };
+    var holidays = { ma: null, di: null, wo: null, do: null, vr: null };
     if (yr === 2027 && wkNo === 12) holidays.vr = 'Vrij (Goede Vrijdag)';
     if (yr === 2027 && wkNo === 13) holidays.ma = 'Vrij (Tweede Paasdag)';
     if (yr === 2027 && wkNo === 20) holidays.ma = 'Vrij (Tweede Pinksterdag)';
@@ -145,7 +155,9 @@ function buildSchoolWeeks() {
       special: special,
       dates: {
         ma: formatShort(curMon),
+        di: formatShort(curTue),
         wo: formatShort(curWed),
+        do: formatShort(curThu),
         vr: formatShort(curFri),
         range: formatShort(curMon) + ' – ' + formatShort(curFri) + ' ' + curFri.getFullYear()
       }
@@ -203,6 +215,10 @@ var supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anon
 
 function isNoteItem(item) {
   return Boolean(item && item.itemType === 'note');
+}
+
+function isTeachingDay(dayKey) {
+  return dayKey === 'ma' || dayKey === 'wo' || dayKey === 'vr';
 }
 
 function syncStickyOffsets() {
@@ -561,6 +577,14 @@ function renderApp() {
 // =========================================================
 // 6. JAAROVERZICHT & FOCUS WEERGAVE
 // =========================================================
+function renderWeekDaysGrid(week, wkLessons) {
+  return '<div class="days-grid">' +
+    WORKDAYS.map(function(d) {
+      return renderDayCol(week, d.key, d.label, week.dates[d.key], wkLessons, d.teaching);
+    }).join('') +
+  '</div>';
+}
+
 function renderYearView() {
   var container = document.getElementById('planner-container');
   var selectedPeriod = document.getElementById('period-select').value;
@@ -616,12 +640,7 @@ function renderYearView() {
         '</div>' +
       '</div>';
 
-      html += '<div class="days-grid">' +
-        renderDayCol(w, 'ma', 'Maandag', w.dates.ma, wkLessons) +
-        renderDayCol(w, 'wo', 'Woensdag', w.dates.wo, wkLessons) +
-        renderDayCol(w, 'vr', 'Vrijdag', w.dates.vr, wkLessons) +
-      '</div>';
-
+      html += renderWeekDaysGrid(w, wkLessons);
       html += '</div>';
     });
 
@@ -631,7 +650,7 @@ function renderYearView() {
   container.innerHTML = html;
 }
 
-function renderDayCol(week, dayKey, dayName, dateStr, wkLessons) {
+function renderDayCol(week, dayKey, dayName, dateStr, wkLessons, teaching) {
   if (week.holidays[dayKey]) {
     return '<div class="day-col holiday-col">' +
       '<div class="day-head"><span>' + dayName + '<span class="day-date">' + esc(dateStr) + '</span></span></div>' +
@@ -648,16 +667,21 @@ function renderDayCol(week, dayKey, dayName, dateStr, wkLessons) {
       return (a.time || '').localeCompare(b.time || '');
     });
 
+  var emptyText = teaching ? 'Geen lessen binnen filter' : 'Geen agendapunten';
   var cardsHtml = dayItems.length === 0
-    ? '<div style="font-size:0.75rem; color:#9CA3AF; font-style:italic; padding:0.4rem 0;">Geen lessen binnen filter</div>'
+    ? '<div style="font-size:0.73rem; color:#9CA3AF; font-style:italic; padding:0.35rem 0;">' + emptyText + '</div>'
     : dayItems.map(function(item) {
         return isNoteItem(item) ? renderNoteCard(item) : renderLessonCard(item);
       }).join('');
 
-  return '<div class="day-col">' +
+  var colClass = teaching ? 'day-col' : 'day-col workday-col';
+  var badgeHtml = teaching ? '' : '<span class="workday-tag">Werkdag</span>';
+  var addTitle = teaching ? 'Les of agendapunt toevoegen' : 'Agendapunt toevoegen';
+
+  return '<div class="' + colClass + '">' +
     '<div class="day-head">' +
-      '<span>' + dayName + '<span class="day-date">' + esc(dateStr) + '</span></span>' +
-      '<button type="button" class="icon-btn" onclick="openModal(' + week.index + ', \'' + dayKey + '\')" title="Les of agendapunt toevoegen">+</button>' +
+      '<span>' + dayName + '<span class="day-date">' + esc(dateStr) + '</span>' + badgeHtml + '</span>' +
+      '<button type="button" class="icon-btn" onclick="openModal(' + week.index + ', \'' + dayKey + '\')" title="' + addTitle + '">+</button>' +
     '</div>' +
     '<div class="lessons-stack">' + cardsHtml + '</div>' +
   '</div>';
@@ -731,11 +755,7 @@ function renderFocusView() {
 
   var wkLessons = lessons.filter(function(l) { return l.weekIndex === w.index && matchesFilter(l); });
   container.innerHTML = '<div class="week-card' + (isCurrent ? ' is-current-week' : '') + '">' +
-    '<div class="days-grid">' +
-      renderDayCol(w, 'ma', 'Maandag', w.dates.ma, wkLessons) +
-      renderDayCol(w, 'wo', 'Woensdag', w.dates.wo, wkLessons) +
-      renderDayCol(w, 'vr', 'Vrijdag', w.dates.vr, wkLessons) +
-    '</div>' +
+    renderWeekDaysGrid(w, wkLessons) +
   '</div>';
 }
 
@@ -761,7 +781,20 @@ function selectFocusWeek(idx) {
 // =========================================================
 // 7. BEWERKEN MODAL, AFVINKEN & EXPORT
 // =========================================================
-function syncModalItemType() {
+function syncDayOptionsForType(isNote, selectedDay) {
+  var daySelect = document.getElementById('form-day');
+  var allowed = isNote ? WORKDAYS : WORKDAYS.filter(function(d) { return d.teaching; });
+  var targetVal = selectedDay || daySelect.value || 'wo';
+
+  daySelect.innerHTML = allowed.map(function(d) {
+    return '<option value="' + d.key + '">' + d.label + '</option>';
+  }).join('');
+
+  var exists = allowed.some(function(d) { return d.key === targetVal; });
+  daySelect.value = exists ? targetVal : (isNote ? 'di' : 'wo');
+}
+
+function syncModalItemType(preferredDay) {
   var isNote = document.getElementById('type-note').checked;
   var lessonFields = document.getElementById('lesson-fields');
   var noteFields = document.getElementById('note-fields');
@@ -769,12 +802,14 @@ function syncModalItemType() {
   var titleLabel = document.getElementById('label-form-title');
   var titleInput = document.getElementById('form-title');
 
+  syncDayOptionsForType(isNote, preferredDay);
+
   if (isNote) {
     lessonFields.classList.add('hidden');
     noteFields.classList.remove('hidden');
     urlField.classList.add('hidden');
     titleLabel.textContent = 'Agendapunt of actiepunt';
-    titleInput.placeholder = 'Bijv. Cijfers invoeren of Overleg collega';
+    titleInput.placeholder = 'Bijv. Overleg collega of Voorbereiding les';
   } else {
     lessonFields.classList.remove('hidden');
     noteFields.classList.add('hidden');
@@ -785,15 +820,19 @@ function syncModalItemType() {
 }
 
 function openModal(wkIdx, dayKey) {
+  var day = dayKey || 'wo';
+  var defaultToNote = !isTeachingDay(day);
+
   document.getElementById('lesson-form').reset();
   document.getElementById('edit-id').value = '';
-  document.getElementById('modal-title').textContent = 'Toevoegen aan dag';
+  document.getElementById('modal-title').textContent = defaultToNote ? 'Agendapunt toevoegen' : 'Toevoegen aan dag';
   document.getElementById('btn-delete').style.display = 'none';
   document.getElementById('form-week').value = (wkIdx !== undefined && wkIdx !== null) ? wkIdx : CURRENT_WEEK_INDEX;
-  document.getElementById('form-day').value = dayKey || 'wo';
   document.getElementById('form-status').value = 'prepared';
-  document.getElementById('type-lesson').checked = true;
-  syncModalItemType();
+
+  document.getElementById('type-note').checked = defaultToNote;
+  document.getElementById('type-lesson').checked = !defaultToNote;
+  syncModalItemType(day);
 
   var cbs = document.querySelectorAll('input[name="cls-cb"]');
   cbs.forEach(function(cb) { cb.checked = (activeClass !== 'ALL' && cb.value === activeClass); });
@@ -810,10 +849,9 @@ function editLesson(id) {
   document.getElementById('modal-title').textContent = isNote ? 'Agendapunt bewerken' : 'Lesblok bewerken';
   document.getElementById('btn-delete').style.display = 'inline-block';
   document.getElementById('form-week').value = les.weekIndex;
-  document.getElementById('form-day').value = les.day;
   document.getElementById('type-note').checked = isNote;
   document.getElementById('type-lesson').checked = !isNote;
-  syncModalItemType();
+  syncModalItemType(les.day);
 
   if (isNote) {
     document.getElementById('form-note-time').value = les.time || '';
@@ -921,10 +959,8 @@ function csvCell(val) {
 }
 
 function dayLabel(dayKey) {
-  if (dayKey === 'ma') return 'Maandag';
-  if (dayKey === 'wo') return 'Woensdag';
-  if (dayKey === 'vr') return 'Vrijdag';
-  return dayKey || '';
+  var found = WORKDAYS.find(function(d) { return d.key === dayKey; });
+  return found ? found.label : (dayKey || '');
 }
 
 function statusLabel(l) {
