@@ -126,7 +126,7 @@
   </footer>
 
   <!-- =========================================================
-       LES BEWERKEN MODAL
+       LES & AGENDAPUNT BEWERKEN MODAL
        ========================================================= -->
   <div id="lesson-modal" class="modal-backdrop hidden">
     <div class="modal-box">
@@ -137,6 +137,20 @@
 
       <form id="lesson-form" onsubmit="saveLesson(event)" class="modal-body">
         <input type="hidden" id="edit-id">
+
+        <div class="field">
+          <label>Type item</label>
+          <div class="type-switch">
+            <label class="type-option">
+              <input type="radio" name="item-type" id="type-lesson" value="lesson" checked onchange="syncModalItemType()">
+              <span>Lesblok</span>
+            </label>
+            <label class="type-option">
+              <input type="radio" name="item-type" id="type-note" value="note" onchange="syncModalItemType()">
+              <span>Agendapunt / Notitie</span>
+            </label>
+          </div>
+        </div>
 
         <div class="form-grid-2">
           <div class="field">
@@ -153,59 +167,74 @@
           </div>
         </div>
 
-        <div class="form-grid-2">
-          <div class="field">
-            <label for="form-subject">Vak</label>
-            <select id="form-subject" required>
-              <option value="Ondernemerstheorie">Ondernemerstheorie</option>
-              <option value="Ondernemersvaardigheden">Ondernemersvaardigheden</option>
-              <option value="Businessmodel">Businessmodel</option>
-              <option value="Keuzedeel">Keuzedeel</option>
-              <option value="Project">Project</option>
-              <option value="Algemeen">Algemeen</option>
-            </select>
+        <div id="lesson-fields">
+          <div class="form-grid-2" style="margin-bottom:0.85rem;">
+            <div class="field">
+              <label for="form-subject">Vak</label>
+              <select id="form-subject">
+                <option value="Ondernemerstheorie">Ondernemerstheorie</option>
+                <option value="Ondernemersvaardigheden">Ondernemersvaardigheden</option>
+                <option value="Businessmodel">Businessmodel</option>
+                <option value="Keuzedeel">Keuzedeel</option>
+                <option value="Project">Project</option>
+                <option value="Algemeen">Algemeen</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="form-time">Tijdslot</label>
+              <input type="text" id="form-time" placeholder="12:40 - 13:30">
+            </div>
           </div>
+
+          <div class="form-grid-2" style="margin-bottom:0.85rem;">
+            <div class="field">
+              <label for="form-hours">Aantal lesuren</label>
+              <select id="form-hours">
+                <option value="1">1 lesuur</option>
+                <option value="2">2 lesuren</option>
+                <option value="0">0 lesuren</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="form-status">Status</label>
+              <select id="form-status">
+                <option value="open">Nog invullen</option>
+                <option value="prepared">Voorbereid</option>
+                <option value="done">Gegeven</option>
+              </select>
+            </div>
+          </div>
+
           <div class="field">
-            <label for="form-time">Tijdslot</label>
-            <input type="text" id="form-time" placeholder="12:40 - 13:30">
+            <label>Klassen</label>
+            <div id="form-classes" class="class-checkboxes"></div>
           </div>
         </div>
 
-        <div class="form-grid-2">
-          <div class="field">
-            <label for="form-hours">Aantal lesuren</label>
-            <select id="form-hours">
-              <option value="1">1 lesuur</option>
-              <option value="2">2 lesuren</option>
-              <option value="0">0 lesuren</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="form-status">Status</label>
-            <select id="form-status">
-              <option value="open">Nog invullen</option>
-              <option value="prepared">Voorbereid</option>
-              <option value="done">Gegeven</option>
-            </select>
+        <div id="note-fields" class="hidden">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="form-note-time">Tijd of moment (optioneel)</label>
+              <input type="text" id="form-note-time" placeholder="Bijv. 10:30 of Na de les">
+            </div>
+            <div class="field">
+              <label for="form-author">Toegevoegd door (optioneel)</label>
+              <input type="text" id="form-author" placeholder="Bijv. René of Collega">
+            </div>
           </div>
         </div>
 
         <div class="field">
-          <label>Klassen</label>
-          <div id="form-classes" class="class-checkboxes"></div>
-        </div>
-
-        <div class="field">
-          <label for="form-title">Lesonderwerp / Thema</label>
+          <label for="form-title" id="label-form-title">Lesonderwerp / Thema</label>
           <input type="text" id="form-title" placeholder="Bijv. Doelgroep bepalen of Gastles">
         </div>
 
         <div class="field">
           <label for="form-note">Notities of benodigdheden</label>
-          <textarea id="form-note" rows="2" placeholder="Korte toelichting voor deze les..."></textarea>
+          <textarea id="form-note" rows="2" placeholder="Korte toelichting..."></textarea>
         </div>
 
-        <div class="field">
+        <div class="field" id="url-field">
           <label for="form-url">Link naar LessonUp, Itslearning of Teams</label>
           <input type="url" id="form-url" placeholder="https://...">
         </div>
