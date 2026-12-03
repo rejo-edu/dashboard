@@ -126,12 +126,98 @@ function switchAuthTab(mode) {
   showAuthMessage('');
 }
 
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderProjectsGrid() {
+  var grid = document.getElementById('projects-grid');
+  if (!grid) return;
+
+  var isAdmin = currentProfile && currentProfile.role === 'super_admin';
+
+  var html = '' +
+    '<a id="card-link-planning" href="' + esc(config.planningUrl) + '" class="project-card card-green">' +
+      '<div>' +
+        '<div class="card-top">' +
+          '<div class="card-icon">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>' +
+              '<line x1="16" y1="2" x2="16" y2="6"/>' +
+              '<line x1="8" y1="2" x2="8" y2="6"/>' +
+              '<line x1="3" y1="10" x2="21" y2="10"/>' +
+            '</svg>' +
+          '</div>' +
+          '<span class="card-tag">Lesrooster &amp; Weken</span>' +
+        '</div>' +
+        '<h3>Jaarplanning 2026 2027</h3>' +
+        '<p>Overzicht van alle lesweken, vakanties, lessen en agendapunten.</p>' +
+      '</div>' +
+      '<div class="card-footer">' +
+        '<span>Open planning</span>' +
+        '<span class="card-arrow">→</span>' +
+      '</div>' +
+    '</a>' +
+
+    '<a id="card-link-skilltrack" href="' + esc(config.skilltrackUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card card-teal">' +
+      '<div>' +
+        '<div class="card-top">' +
+          '<div class="card-icon">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>' +
+              '<polyline points="17 6 23 6 23 12"/>' +
+            '</svg>' +
+          '</div>' +
+          '<span class="card-tag">Voortgang &amp; SLB</span>' +
+        '</div>' +
+        '<h3>SkillTrack</h3>' +
+        '<p>Studentvoortgang, afgevinkte mijlpalen en SLB overzicht volgen.</p>' +
+      '</div>' +
+      '<div class="card-footer">' +
+        '<span>Open SkillTrack</span>' +
+        '<span class="card-arrow">↗</span>' +
+      '</div>' +
+    '</a>';
+
+  if (isAdmin) {
+    html += '' +
+      '<a id="card-link-keuzedelen" href="' + esc(config.keuzedelenUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card card-amber">' +
+        '<div>' +
+          '<div class="card-top">' +
+            '<div class="card-icon">' +
+              '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<polygon points="12 2 2 7 12 12 22 7 12 2"/>' +
+                '<polyline points="2 17 12 22 22 17"/>' +
+                '<polyline points="2 12 12 17 22 12"/>' +
+              '</svg>' +
+            '</div>' +
+            '<span class="card-tag">Super Admin</span>' +
+          '</div>' +
+          '<h3>Keuzedelen Platform</h3>' +
+          '<p>Jouw eigen beheeromgeving voor keuzedelen en nieuwe onderdelen.</p>' +
+        '</div>' +
+        '<div class="card-footer">' +
+          '<span>Open Keuzedelen</span>' +
+          '<span class="card-arrow">↗</span>' +
+        '</div>' +
+      '</a>';
+  }
+
+  grid.innerHTML = html;
+}
+
 function applyUserRoleUI() {
   var isAdmin = currentProfile && currentProfile.role === 'super_admin';
   document.querySelectorAll('.admin-only').forEach(function(el) {
     if (isAdmin) el.classList.remove('hidden');
     else el.classList.add('hidden');
   });
+
+  renderProjectsGrid();
 
   var displayName = (currentProfile && currentProfile.full_name)
     ? currentProfile.full_name
@@ -246,14 +332,16 @@ async function logoutPortal() {
   document.getElementById('lock-screen').classList.remove('hidden');
 }
 
-function esc(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+function renderLinksAndTools() {
+  renderProjectsGrid();
 
+  var container = document.getElementById('tools-container');
+  container.innerHTML = config.tools.map(function(t) {
+    return '<a class="tool-btn" href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span class="tool-dot" style="background:' + esc(t.color || '#2BB6A8') + ';"></span>' +
+      '<span>' + esc(t.name) + '</span>' +
+      '</a>';
+  }).join('');
 }
 
 function getISOWeek(date) {
@@ -597,116 +685,3 @@ async function initPortal() {
 }
 
 initPortal();
-function renderProjectsGrid() {
-  var grid = document.getElementById('projects-grid');
-  if (!grid) return;
-
-  var isAdmin = currentProfile && currentProfile.role === 'super_admin';
-
-  var html = '' +
-    '<a id="card-link-planning" href="' + esc(config.planningUrl) + '" class="project-card card-green">' +
-      '<div>' +
-        '<div class="card-top">' +
-          '<div class="card-icon">' +
-            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-              '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>' +
-              '<line x1="16" y1="2" x2="16" y2="6"/>' +
-              '<line x1="8" y1="2" x2="8" y2="6"/>' +
-              '<line x1="3" y1="10" x2="21" y2="10"/>' +
-            '</svg>' +
-          '</div>' +
-          '<span class="card-tag">Lesrooster &amp; Weken</span>' +
-        '</div>' +
-        '<h3>Jaarplanning 2026 2027</h3>' +
-        '<p>Overzicht van alle lesweken, vakanties, lessen en agendapunten.</p>' +
-      '</div>' +
-      '<div class="card-footer">' +
-        '<span>Open planning</span>' +
-        '<span class="card-arrow">→</span>' +
-      '</div>' +
-    '</a>' +
-
-    '<a id="card-link-skilltrack" href="' + esc(config.skilltrackUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card card-teal">' +
-      '<div>' +
-        '<div class="card-top">' +
-          '<div class="card-icon">' +
-            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-              '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>' +
-              '<polyline points="17 6 23 6 23 12"/>' +
-            '</svg>' +
-          '</div>' +
-          '<span class="card-tag">Voortgang &amp; SLB</span>' +
-        '</div>' +
-        '<h3>SkillTrack</h3>' +
-        '<p>Studentvoortgang, afgevinkte mijlpalen en SLB overzicht volgen.</p>' +
-      '</div>' +
-      '<div class="card-footer">' +
-        '<span>Open SkillTrack</span>' +
-        '<span class="card-arrow">↗</span>' +
-      '</div>' +
-    '</a>';
-
-  if (isAdmin) {
-    html += '' +
-      '<a id="card-link-keuzedelen" href="' + esc(config.keuzedelenUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card card-amber">' +
-        '<div>' +
-          '<div class="card-top">' +
-            '<div class="card-icon">' +
-              '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-                '<polygon points="12 2 2 7 12 12 22 7 12 2"/>' +
-                '<polyline points="2 17 12 22 22 17"/>' +
-                '<polyline points="2 12 12 17 22 12"/>' +
-              '</svg>' +
-            '</div>' +
-            '<span class="card-tag">Super Admin</span>' +
-          '</div>' +
-          '<h3>Keuzedelen Platform</h3>' +
-          '<p>Jouw eigen beheeromgeving voor keuzedelen en nieuwe onderdelen.</p>' +
-        '</div>' +
-        '<div class="card-footer">' +
-          '<span>Open Keuzedelen</span>' +
-          '<span class="card-arrow">↗</span>' +
-        '</div>' +
-      '</a>';
-  }
-
-  grid.innerHTML = html;
-}
-
-function applyUserRoleUI() {
-  var isAdmin = currentProfile && currentProfile.role === 'super_admin';
-  document.querySelectorAll('.admin-only').forEach(function(el) {
-    if (isAdmin) el.classList.remove('hidden');
-    else el.classList.add('hidden');
-  });
-
-  renderProjectsGrid();
-
-  var displayName = (currentProfile && currentProfile.full_name)
-    ? currentProfile.full_name
-    : (currentUser && currentUser.email ? currentUser.email.split('@')[0] : 'Docent');
-
-  var heading = document.getElementById('welcome-heading');
-  if (heading) {
-    heading.textContent = 'Welkom, ' + displayName;
-  }
-
-  var sub = document.getElementById('header-user-sub');
-  if (sub) {
-    sub.textContent = isAdmin
-      ? displayName + ' • Super Admin • Noorderpoort Stadskanaal'
-      : displayName + ' • Docent • Noorderpoort Stadskanaal';
-  }
-}
-
-function renderLinksAndTools() {
-  renderProjectsGrid();
-
-  var container = document.getElementById('tools-container');
-  container.innerHTML = config.tools.map(function(t) {
-    return '<a class="tool-btn" href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">' +
-      '<span class="tool-dot" style="background:' + esc(t.color || '#2BB6A8') + ';"></span>' +
-      '<span>' + esc(t.name) + '</span>' +
-      '</a>';
-  }).join('');
-}
