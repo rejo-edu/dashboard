@@ -577,9 +577,34 @@ function renderApp() {
 // =========================================================
 // 6. JAAROVERZICHT & FOCUS WEERGAVE
 // =========================================================
+function getVisibleDaysForWeek(week, wkLessons) {
+  return WORKDAYS.filter(function(d) {
+    if (week.holidays[d.key]) return true;
+    var allForDay = lessons.filter(function(l) {
+      return l.weekIndex === week.index && l.day === d.key;
+    });
+    if (allForDay.length === 0) return false;
+
+    var hasFilter = activeSubject !== 'ALL' || activeClass !== 'ALL' || Boolean((document.getElementById('search-input').value || '').trim());
+    if (hasFilter) {
+      var matchingForDay = wkLessons.filter(function(l) { return l.day === d.key; });
+      return matchingForDay.length > 0;
+    }
+    return true;
+  });
+}
+
 function renderWeekDaysGrid(week, wkLessons) {
-  return '<div class="days-grid">' +
-    WORKDAYS.map(function(d) {
+  var visibleDays = getVisibleDaysForWeek(week, wkLessons);
+  if (visibleDays.length === 0) {
+    return '<div class="empty-week-msg">Geen lessen of agendapunten in deze week.</div>';
+  }
+
+  var count = Math.min(visibleDays.length, 5);
+  var gridClass = count >= 2 ? 'days-grid cols-' + count : 'days-grid';
+
+  return '<div class="' + gridClass + '">' +
+    visibleDays.map(function(d) {
       return renderDayCol(week, d.key, d.label, week.dates[d.key], wkLessons, d.teaching);
     }).join('') +
   '</div>';
@@ -667,15 +692,12 @@ function renderDayCol(week, dayKey, dayName, dateStr, wkLessons, teaching) {
       return (a.time || '').localeCompare(b.time || '');
     });
 
-  var emptyText = teaching ? 'Geen lessen binnen filter' : 'Geen agendapunten';
-  var cardsHtml = dayItems.length === 0
-    ? '<div style="font-size:0.73rem; color:#9CA3AF; font-style:italic; padding:0.35rem 0;">' + emptyText + '</div>'
-    : dayItems.map(function(item) {
-        return isNoteItem(item) ? renderNoteCard(item) : renderLessonCard(item);
-      }).join('');
+  var cardsHtml = dayItems.map(function(item) {
+    return isNoteItem(item) ? renderNoteCard(item) : renderLessonCard(item);
+  }).join('');
 
   var colClass = teaching ? 'day-col' : 'day-col workday-col';
-  var badgeHtml = teaching ? '' : '<span class="workday-tag">Werkdag</span>';
+  var badgeHtml = teaching ? '' : '<span class="workday-tag">Notitie / Agenda</span>';
   var addTitle = teaching ? 'Les of agendapunt toevoegen' : 'Agendapunt toevoegen';
 
   return '<div class="' + colClass + '">' +
@@ -1009,7 +1031,7 @@ function exportExcel() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('Excel-bestand gedownload');
+  showToast('Excel bestand gedownload');
 }
 
 function showToast(msg) {
