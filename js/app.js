@@ -1,4 +1,14 @@
-// 1. Veilige geheugen + localStorage opslag (crasht nooit in iframes)
+var SUPABASE_URL = 'https://zusxpspppahpnnwehyly.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1c3hwc3BwcGFocG5ud2VoeWx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDA3MzgsImV4cCI6MjExMTExNjczOH0.HPSdk62AiHW6N2OL0d6O31taAecip4Lx1BntG8o6NTQ';
+
+var sbClient = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+var currentUser = null;
+var currentProfile = { full_name: '', role: 'docent' };
+var authMode = 'login';
+
 var memoryStore = {};
 
 function readStore(key) {
@@ -16,13 +26,11 @@ function writeStore(key, val) {
   } catch (err) {}
 }
 
-// 2. Standaard configuratie
-var STORAGE_KEY = 'rejo_edu_portal_v4';
+var STORAGE_KEY = 'rejo_edu_portal_v5';
 var defaultConfig = {
   planningUrl: 'jaarplanner.html',
   skilltrackUrl: 'https://rejo-edu.github.io/skilltrack/',
   keuzedelenUrl: 'https://rejo-edu.github.io/',
-  pinCode: '',
   tools: [
     { name: 'Noorderportal', url: 'https://www.noorderportal.nl/', color: '#8CC63F' },
     { name: 'Gemini', url: 'https://gemini.google.com/', color: '#2BB6A8' },
@@ -56,14 +64,12 @@ function loadConfig() {
       if (parsed.planningUrl) config.planningUrl = parsed.planningUrl;
       if (parsed.skilltrackUrl) config.skilltrackUrl = parsed.skilltrackUrl;
       if (parsed.keuzedelenUrl) config.keuzedelenUrl = parsed.keuzedelenUrl;
-      if (typeof parsed.pinCode === 'string') config.pinCode = parsed.pinCode;
       if (Array.isArray(parsed.tools) && parsed.tools.length) config.tools = parsed.tools;
       if (Array.isArray(parsed.quotes) && parsed.quotes.length) config.quotes = parsed.quotes;
     } catch (e) {}
   }
 }
 
-// 3. Logo achtergrond-check (toont ReJo Edu.jpeg alleen als het bestand echt bestaat)
 function loadAvatarImage() {
   var paths = ['ReJo Edu.jpeg', 'ReJo%20Edu.jpeg', './ReJo Edu.jpeg'];
   var idx = 0;
@@ -87,49 +93,159 @@ function loadAvatarImage() {
   tryNext();
 }
 
-// 4. Ontgrendelen & Vergrendelen
-function syncPinVisibility() {
-  var pinBox = document.getElementById('pin-box');
-  if (!pinBox) return;
-  if (config.pinCode && config.pinCode.trim() !== '') {
-    pinBox.classList.remove('hidden');
-  } else {
-    pinBox.classList.add('hidden');
-  }
-}
-
-function unlockPortal() {
-  if (config.pinCode && config.pinCode.trim() !== '') {
-    var pinBox = document.getElementById('pin-box');
-    var pinInp = document.getElementById('pin-input');
-    if (pinBox) pinBox.classList.remove('hidden');
-    if (pinInp) pinInp.focus();
+function showAuthMessage(msg, type) {
+  var el = document.getElementById('auth-message');
+  if (!el) return;
+  if (!msg) {
+    el.classList.add('hidden');
+    el.textContent = '';
     return;
   }
-  var lockEl = document.getElementById('lock-screen');
-  if (lockEl) lockEl.classList.add('hidden');
+  el.textContent = msg;
+  el.className = 'auth-message ' + (type || 'error');
 }
 
-function checkPin(e) {
-  if (e) e.preventDefault();
-  var val = (document.getElementById('pin-input').value || '').trim();
-  var err = document.getElementById('pin-error');
-  if (val === config.pinCode.trim()) {
-    err.style.display = 'none';
-    document.getElementById('lock-screen').classList.add('hidden');
+function switchAuthTab(mode) {
+  authMode = mode;
+  var tabLogin = document.getElementById('tab-login');
+  var tabSignup = document.getElementById('tab-signup');
+  var nameGroup = document.getElementById('signup-name-group');
+  var submitBtn = document.getElementById('btn-auth-submit');
+
+  if (mode === 'signup') {
+    tabLogin.classList.remove('active');
+    tabSignup.classList.add('active');
+    nameGroup.classList.remove('hidden');
+    submitBtn.innerHTML = '<span>Account aanmaken</span>';
   } else {
-    err.style.display = 'block';
+    tabSignup.classList.remove('active');
+    tabLogin.classList.add('active');
+    nameGroup.classList.add('hidden');
+    submitBtn.innerHTML = '<span>Inloggen</span>';
+  }
+  showAuthMessage('');
+}
+
+function applyUserRoleUI() {
+  var isAdmin = currentProfile && currentProfile.role === 'super_admin';
+  document.querySelectorAll('.admin-only').forEach(function(el) {
+    if (isAdmin) el.classList.remove('hidden');
+    else el.classList.add('hidden');
+  });
+
+  var displayName = (currentProfile && currentProfile.full_name)
+    ? currentProfile.full_name
+    : (currentUser && currentUser.email ? currentUser.email.split('@')[0] : 'Docent');
+
+  var heading = document.getElementById('welcome-heading');
+  if (heading) {
+    heading.textContent = 'Welkom, ' + displayName;
+  }
+
+  var sub = document.getElementById('header-user-sub');
+  if (sub) {
+    sub.textContent = isAdmin
+      ? displayName + ' • Super Admin • Noorderpoort Stadskanaal'
+      : displayName + ' • Docent • Noorderpoort Stadskanaal';
   }
 }
 
-function lockPortal() {
-  document.getElementById('pin-input').value = '';
-  document.getElementById('pin-error').style.display = 'none';
-  syncPinVisibility();
+async function loadProfileForUser(user) {
+  currentUser = user;
+  currentProfile = {
+    full_name: (user && user.user_metadata && user.user_metadata.full_name) ? user.user_metadata.full_name : '',
+    role: 'docent'
+  };
+
+  if (!sbClient || !user) return;
+
+  try {
+    var res = await sbClient
+      .from('profiles')
+      .select('full_name, role, email')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (res && res.data) {
+      currentProfile.full_name = res.data.full_name || currentProfile.full_name;
+      currentProfile.role = res.data.role || 'docent';
+    }
+  } catch (e) {}
+}
+
+async function handleAuthSubmit(e) {
+  e.preventDefault();
+  if (!sbClient) {
+    showAuthMessage('Databaseverbinding niet beschikbaar.', 'error');
+    return;
+  }
+
+  var email = (document.getElementById('auth-email').value || '').trim();
+  var password = document.getElementById('auth-password').value || '';
+  var fullName = (document.getElementById('auth-name').value || '').trim();
+  var btn = document.getElementById('btn-auth-submit');
+
+  showAuthMessage('');
+  btn.disabled = true;
+
+  try {
+    if (authMode === 'signup') {
+      var signUpRes = await sbClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: { full_name: fullName }
+        }
+      });
+
+      if (signUpRes.error) {
+        showAuthMessage(signUpRes.error.message, 'error');
+        return;
+      }
+
+      if (signUpRes.data && signUpRes.data.session && signUpRes.data.user) {
+        await loadProfileForUser(signUpRes.data.user);
+        applyUserRoleUI();
+        await loadTodos();
+        document.getElementById('lock-screen').classList.add('hidden');
+        showToast('Account aangemaakt');
+      } else {
+        showAuthMessage('Account aangemaakt. Controleer je mail om je account te bevestigen en log daarna in.', 'success');
+      }
+    } else {
+      var loginRes = await sbClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      if (loginRes.error) {
+        showAuthMessage('Inloggen mislukt. Controleer je e-mailadres en wachtwoord.', 'error');
+        return;
+      }
+
+      if (loginRes.data && loginRes.data.user) {
+        await loadProfileForUser(loginRes.data.user);
+        applyUserRoleUI();
+        await loadTodos();
+        document.getElementById('lock-screen').classList.add('hidden');
+        showToast('Welkom terug');
+      }
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function logoutPortal() {
+  if (sbClient) {
+    await sbClient.auth.signOut();
+  }
+  currentUser = null;
+  currentProfile = { full_name: '', role: 'docent' };
+  applyUserRoleUI();
   document.getElementById('lock-screen').classList.remove('hidden');
 }
 
-// 5. Render Project Links & Snelle Tools
 function esc(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -152,7 +268,6 @@ function renderLinksAndTools() {
   }).join('');
 }
 
-// 6. Klok & Lesdag Status
 function getISOWeek(date) {
   var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   var dayNum = d.getUTCDay() || 7;
@@ -181,12 +296,9 @@ function updateClock() {
   document.getElementById('clock-week').textContent = 'Week ' + wk;
 
   var dow = now.getDay();
-  var scheduleMap = {
-    1: 'Lesdag • B6OH4 / B6VSO',
-    3: 'Lesdag • O4OH4 / O5OH4 / O6VSO / O6OH4',
-    5: 'Lesdag • O5OH4 / O6OH4 / O6VSO'
-  };
-  var statusText = scheduleMap[dow] || (dow === 0 || dow === 6 ? 'Weekend' : 'Voorbereiding & Ontwikkeling');
+  var statusText = (dow === 1 || dow === 3 || dow === 5)
+    ? 'Lesdag'
+    : (dow === 0 || dow === 6 ? 'Weekend' : 'Werkdag');
 
   document.getElementById('clock-status').innerHTML = '<span class="dot-green"></span><span>' + statusText + '</span>';
   document.getElementById('header-day-pill').innerHTML = '<span class="dot-green"></span><span>Wk ' + wk + ' • ' + statusText + '</span>';
@@ -196,7 +308,6 @@ function updateClock() {
   document.getElementById('hand-hour').setAttribute('transform', 'rotate(' + ((h % 12) * 30 + m * 0.5) + ' 50 50)');
 }
 
-// 7. Compacte Maandkalender
 function renderCalendar() {
   var y = calDate.getFullYear();
   var m = calDate.getMonth();
@@ -251,7 +362,6 @@ function resetMonth() {
   renderCalendar();
 }
 
-// 8. Roterende Educatieve Spreuken
 function renderQuote() {
   if (!config.quotes.length) return;
   var q = config.quotes[quoteIndex % config.quotes.length];
@@ -270,12 +380,11 @@ function startQuoteLoop() {
   quoteInterval = setInterval(function() { nextQuote(false); }, 15000);
 }
 
-// 9. Instellingen Modal
 function openSettings() {
   document.getElementById('inp-planning').value = config.planningUrl;
   document.getElementById('inp-skilltrack').value = config.skilltrackUrl;
-  document.getElementById('inp-keuzedelen').value = config.keuzedelenUrl;
-  document.getElementById('inp-pin').value = config.pinCode || '';
+  var keuzInp = document.getElementById('inp-keuzedelen');
+  if (keuzInp) keuzInp.value = config.keuzedelenUrl;
   draftTools = JSON.parse(JSON.stringify(config.tools));
   renderDraftTools();
   document.getElementById('settings-modal').classList.remove('hidden');
@@ -315,7 +424,8 @@ function addToolFromSettings() {
 function addQuoteFromSettings() {
   var qText = document.getElementById('new-quote-inp').value.trim();
   if (!qText) return;
-  config.quotes.unshift({ text: qText, author: 'René de Jonge' });
+  var authorName = (currentProfile && currentProfile.full_name) ? currentProfile.full_name : 'Docent';
+  config.quotes.unshift({ text: qText, author: authorName });
   document.getElementById('new-quote-inp').value = '';
   quoteIndex = 0;
   renderQuote();
@@ -325,13 +435,14 @@ function addQuoteFromSettings() {
 function saveSettings() {
   config.planningUrl = document.getElementById('inp-planning').value.trim() || 'jaarplanner.html';
   config.skilltrackUrl = document.getElementById('inp-skilltrack').value.trim() || 'https://rejo-edu.github.io/skilltrack/';
-  config.keuzedelenUrl = document.getElementById('inp-keuzedelen').value.trim() || 'https://rejo-edu.github.io/';
-  config.pinCode = document.getElementById('inp-pin').value.trim();
+  var keuzInp = document.getElementById('inp-keuzedelen');
+  if (keuzInp && keuzInp.value.trim()) {
+    config.keuzedelenUrl = keuzInp.value.trim();
+  }
   config.tools = draftTools.filter(function(t) { return t.name && t.url; });
 
   writeStore(STORAGE_KEY, JSON.stringify(config));
   renderLinksAndTools();
-  syncPinVisibility();
   closeSettings();
   showToast('Instellingen opgeslagen');
 }
@@ -343,22 +454,46 @@ function showToast(msg) {
   setTimeout(function() { el.classList.remove('show'); }, 2400);
 }
 
-// 9B. Snelle Takenlijst
-var TODO_STORAGE_KEY = 'rejo_edu_todos_v1';
+var TODO_STORAGE_KEY = 'rejo_edu_todos_v2';
 var todos = [];
 
-function loadTodos() {
-  var raw = readStore(TODO_STORAGE_KEY);
+function todoStoreKey() {
+  return currentUser ? TODO_STORAGE_KEY + '_' + currentUser.id : TODO_STORAGE_KEY;
+}
+
+async function loadTodos() {
+  if (sbClient && currentUser) {
+    try {
+      var res = await sbClient
+        .from('portal_todos')
+        .select('id, text, done, created_at')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      if (!res.error && Array.isArray(res.data)) {
+        todos = res.data.map(function(row) {
+          return { id: row.id, text: row.text, done: Boolean(row.done) };
+        });
+        writeStore(todoStoreKey(), JSON.stringify(todos));
+        renderTodos();
+        return;
+      }
+    } catch (e) {}
+  }
+
+  var raw = readStore(todoStoreKey());
+  todos = [];
   if (raw) {
     try {
       var parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) todos = parsed;
     } catch (e) {}
   }
+  renderTodos();
 }
 
-function saveTodos() {
-  writeStore(TODO_STORAGE_KEY, JSON.stringify(todos));
+function saveLocalTodos() {
+  writeStore(todoStoreKey(), JSON.stringify(todos));
 }
 
 function renderTodos() {
@@ -389,47 +524,88 @@ function renderTodos() {
   }).join('');
 }
 
-function addTodo(e) {
+async function addTodo(e) {
   if (e) e.preventDefault();
   var inp = document.getElementById('todo-input');
   var text = (inp.value || '').trim();
   if (!text) return;
 
-  todos.unshift({ text: text, done: false });
+  var item = { id: 'todo-' + Date.now(), text: text, done: false };
+  todos.unshift(item);
   inp.value = '';
-  saveTodos();
+  saveLocalTodos();
   renderTodos();
+
+  if (sbClient && currentUser) {
+    await sbClient.from('portal_todos').insert({
+      id: item.id,
+      user_id: currentUser.id,
+      text: item.text,
+      done: false
+    });
+  }
 }
 
-function toggleTodo(idx) {
-  if (!todos[idx]) return;
-  todos[idx].done = !todos[idx].done;
-  saveTodos();
+async function toggleTodo(idx) {
+  var item = todos[idx];
+  if (!item) return;
+  item.done = !item.done;
+  saveLocalTodos();
   renderTodos();
+
+  if (sbClient && currentUser && item.id) {
+    await sbClient.from('portal_todos').update({ done: item.done }).eq('id', item.id).eq('user_id', currentUser.id);
+  }
 }
 
-function deleteTodo(idx) {
+async function deleteTodo(idx) {
+  var item = todos[idx];
+  if (!item) return;
   todos.splice(idx, 1);
-  saveTodos();
+  saveLocalTodos();
   renderTodos();
+
+  if (sbClient && currentUser && item.id) {
+    await sbClient.from('portal_todos').delete().eq('id', item.id).eq('user_id', currentUser.id);
+  }
 }
 
-function clearCompletedTodos() {
+async function clearCompletedTodos() {
+  var removedIds = todos.filter(function(t) { return t.done; }).map(function(t) { return t.id; });
   todos = todos.filter(function(t) { return !t.done; });
-  saveTodos();
+  saveLocalTodos();
   renderTodos();
   showToast('Afgevinkte taken gewist');
+
+  if (sbClient && currentUser && removedIds.length) {
+    await sbClient.from('portal_todos').delete().in('id', removedIds).eq('user_id', currentUser.id);
+  }
 }
 
-// 10. Opstarten
-loadConfig();
-loadTodos();
-loadAvatarImage();
-syncPinVisibility();
-renderLinksAndTools();
-renderTodos();
-updateClock();
-setInterval(updateClock, 1000);
-renderCalendar();
-renderQuote();
-startQuoteLoop();
+async function initPortal() {
+  loadConfig();
+  loadAvatarImage();
+  renderLinksAndTools();
+  renderTodos();
+  updateClock();
+  setInterval(updateClock, 1000);
+  renderCalendar();
+  renderQuote();
+  startQuoteLoop();
+
+  if (sbClient) {
+    var sessionRes = await sbClient.auth.getSession();
+    var session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
+    if (session && session.user) {
+      await loadProfileForUser(session.user);
+      applyUserRoleUI();
+      await loadTodos();
+      document.getElementById('lock-screen').classList.add('hidden');
+    } else {
+      applyUserRoleUI();
+      document.getElementById('lock-screen').classList.remove('hidden');
+    }
+  }
+}
+
+initPortal();
