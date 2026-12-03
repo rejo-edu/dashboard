@@ -706,7 +706,6 @@ function renderLessonCard(les) {
   return '<div class="' + cardClass + '" style="border-left-color:' + meta.color + ';" onclick="editLesson(\'' + les.id + '\')" title="Klik om deze les te bewerken">' +
     '<div class="lesson-top">' +
       '<span><span class="status-dot" style="background:' + dotColor + ';"></span>' + esc(les.time || '') + (les.hours === 2 ? ' (2u)' : '') + '</span>' +
-      '<span class="edit-pencil" aria-hidden="true">✎</span>' +
     '</div>' +
     '<div class="badges-wrap">' +
       '<span class="subj-badge" style="background:' + meta.bg + '; color:' + meta.text + ';">' + esc(les.subject) + '</span>' +
