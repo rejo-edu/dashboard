@@ -252,6 +252,11 @@ async function loadProfileForUser(user) {
       .eq('id', user.id)
       .maybeSingle();
 
+    if (res && res.error) {
+      showToast('Profiel kon niet worden gelezen');
+      return;
+    }
+
     if (res && res.data) {
       currentProfile.full_name = res.data.full_name || currentProfile.full_name;
       currentProfile.role = res.data.role || 'docent';
