@@ -11,7 +11,7 @@
   <!-- =========================================================
        TOP HEADER MET TERUGKNOP NAAR REJO EDU PORTAAL
        ========================================================= -->
-  <header class="topbar">
+  <header class="topbar" id="main-topbar">
     <div class="topbar-inner">
       <div class="header-left">
         <a href="index.html" class="btn-back-portal" title="Terug naar het ReJo Edu startportaal">
@@ -58,9 +58,9 @@
   </header>
 
   <!-- =========================================================
-       FILTERBALK
+       MEESCROLLENDE & INKLAPBARE FILTERBALK
        ========================================================= -->
-  <div class="filter-bar">
+  <div class="filter-bar" id="filter-bar">
     <div class="filter-inner">
       <div class="filter-row-top">
         <div class="view-switch">
@@ -78,17 +78,23 @@
             <option value="P4">Periode 4 (Wk 14 t/m 23)</option>
             <option value="P5">Periode 5 &amp; Zomer (Wk 24 t/m 35)</option>
           </select>
+          <button type="button" id="btn-toggle-filters" class="btn-filter-toggle" onclick="toggleFilterChips()">
+            <span id="toggle-filters-text">Filters verbergen</span>
+            <span id="active-filter-count" class="filter-count-badge hidden">0</span>
+          </button>
         </div>
       </div>
 
-      <div class="chip-row">
-        <span class="chip-label">Vak</span>
-        <div id="subject-filters" style="display:flex; gap:0.4rem;"></div>
-      </div>
+      <div id="filter-chips-wrapper" class="filter-chips-wrapper">
+        <div class="chip-row">
+          <span class="chip-label">Vak</span>
+          <div id="subject-filters" style="display:flex; gap:0.4rem;"></div>
+        </div>
 
-      <div class="chip-row">
-        <span class="chip-label">Klas</span>
-        <div id="class-filters" style="display:flex; gap:0.4rem;"></div>
+        <div class="chip-row">
+          <span class="chip-label">Klas</span>
+          <div id="class-filters" style="display:flex; gap:0.4rem;"></div>
+        </div>
       </div>
     </div>
   </div>
