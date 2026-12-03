@@ -199,25 +199,6 @@ var activeClass = 'ALL';
 var currentView = 'year';
 var focusWeekIndex = CURRENT_WEEK_INDEX;
 var supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
-var syncState = 'local';
-
-function setSyncStatus(state, customText) {
-  syncState = state;
-  var badge = document.getElementById('sync-status-badge');
-  var label = document.getElementById('sync-status-text');
-  if (!badge || !label) return;
-
-  badge.classList.remove('synced', 'local', 'error');
-  badge.classList.add(state);
-
-  if (customText) {
-    label.textContent = customText;
-    return;
-  }
-  if (state === 'synced') label.textContent = 'Gesynchroniseerd met Supabase';
-  else if (state === 'error') label.textContent = 'Foutmelding';
-  else label.textContent = 'Alleen lokaal';
-}
 
 function loadSupabaseConfig() {
   var raw = null;
@@ -234,12 +215,6 @@ function loadSupabaseConfig() {
     } catch (e) {}
   }
   supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
-  persistSupabaseConfig();
-}
-
-function persistSupabaseConfig() {
-  var payload = JSON.stringify(supabaseConfig);
-  try { window.localStorage.setItem(SUPABASE_CONFIG_KEY, payload); } catch (e) {}
 }
 
 function hasSupabaseConfigured() {
@@ -285,10 +260,7 @@ async function fetchLessonsFromSupabase() {
 }
 
 async function upsertLessonsToSupabase(lessonList) {
-  if (!hasSupabaseConfigured()) {
-    setSyncStatus('local');
-    return;
-  }
+  if (!hasSupabaseConfigured()) return;
   var list = Array.isArray(lessonList) ? lessonList : lessons;
   if (!list.length) return;
 
@@ -304,10 +276,8 @@ async function upsertLessonsToSupabase(lessonList) {
     if (!response.ok) {
       throw new Error('Supabase HTTP ' + response.status);
     }
-    setSyncStatus('synced');
   } catch (err) {
-    setSyncStatus('error');
-    showToast('Foutmelding bij synchroniseren met Supabase');
+    showToast('Foutmelding bij opslaan in database');
   }
 }
 
@@ -322,63 +292,9 @@ async function deleteLessonFromSupabase(lessonId) {
     if (!response.ok) {
       throw new Error('Supabase HTTP ' + response.status);
     }
-    setSyncStatus('synced');
   } catch (err) {
-    setSyncStatus('error');
-    showToast('Foutmelding bij verwijderen in Supabase');
+    showToast('Foutmelding bij verwijderen in database');
   }
-}
-
-function openSupabaseModal() {
-  document.getElementById('sb-url').value = supabaseConfig.url || '';
-  document.getElementById('sb-key').value = supabaseConfig.anonKey || '';
-  document.getElementById('supabase-modal').classList.remove('hidden');
-}
-
-function closeSupabaseModal() {
-  document.getElementById('supabase-modal').classList.add('hidden');
-}
-
-async function saveSupabaseConfig(e) {
-  if (e) e.preventDefault();
-  supabaseConfig = {
-    url: (document.getElementById('sb-url').value || '').trim().replace(/\/+$/, ''),
-    anonKey: (document.getElementById('sb-key').value || '').trim()
-  };
-  persistSupabaseConfig();
-  closeSupabaseModal();
-
-  if (!hasSupabaseConfigured()) {
-    setSyncStatus('local');
-    showToast('Alleen lokale opslag actief');
-    return;
-  }
-
-  setSyncStatus('local', 'Synchroniseren...');
-  try {
-    var remoteLessons = await fetchLessonsFromSupabase();
-    if (remoteLessons && remoteLessons.length > 0) {
-      lessons = remoteLessons;
-      writeLocalLessons(lessons);
-      renderApp();
-      setSyncStatus('synced');
-      showToast('Gesynchroniseerd met Supabase');
-    } else {
-      await upsertLessonsToSupabase(lessons);
-      showToast('Lesblokken naar Supabase verzonden');
-    }
-  } catch (err) {
-    setSyncStatus('error');
-    showToast('Foutmelding bij verbinden met Supabase');
-  }
-}
-
-function resetSupabaseConfig() {
-  supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
-  persistSupabaseConfig();
-  document.getElementById('sb-url').value = supabaseConfig.url;
-  document.getElementById('sb-key').value = supabaseConfig.anonKey;
-  saveSupabaseConfig();
 }
 
 function writeLocalLessons(list) {
@@ -447,8 +363,6 @@ function saveLessons(notify, changedItems) {
   if (hasSupabaseConfigured()) {
     var itemsToSync = Array.isArray(changedItems) && changedItems.length > 0 ? changedItems : lessons;
     upsertLessonsToSupabase(itemsToSync);
-  } else {
-    setSyncStatus('local');
   }
 }
 
@@ -761,7 +675,7 @@ function selectFocusWeek(idx) {
 }
 
 // =========================================================
-// 7. BEWERKEN MODAL & OPSLAG
+// 7. BEWERKEN MODAL & EXPORT
 // =========================================================
 function openModal(wkIdx, dayKey) {
   document.getElementById('lesson-form').reset();
@@ -853,17 +767,61 @@ function deleteLesson() {
   showToast('Lesblok verwijderd');
 }
 
-function exportBackup() {
-  var blob = new Blob([JSON.stringify(lessons, null, 2)], { type: 'application/json' });
+function csvCell(val) {
+  var str = String(val === undefined || val === null ? '' : val);
+  return '"' + str.replace(/"/g, '""') + '"';
+}
+
+function dayLabel(dayKey) {
+  if (dayKey === 'ma') return 'Maandag';
+  if (dayKey === 'wo') return 'Woensdag';
+  if (dayKey === 'vr') return 'Vrijdag';
+  return dayKey || '';
+}
+
+function statusLabel(st) {
+  if (st === 'done') return 'Gegeven';
+  if (st === 'prepared') return 'Voorbereid';
+  return 'Nog invullen';
+}
+
+function exportExcel() {
+  var filtered = lessons.filter(matchesFilter);
+  var headers = ['Week', 'Lesweek', 'Periode', 'Datum', 'Dag', 'Tijd', 'Uren', 'Vak', 'Klassen', 'Onderwerp', 'Notitie', 'Status', 'Link'];
+  var lines = [headers.map(csvCell).join(';')];
+
+  filtered.forEach(function(l) {
+    var w = SCHOOL_WEEKS[l.weekIndex] || {};
+    var datum = w.dates ? (w.dates[l.day] || w.dates.range) : '';
+    var row = [
+      w.weekNo || '',
+      w.lessonWeek || '',
+      w.period || '',
+      datum,
+      dayLabel(l.day),
+      l.time || '',
+      l.hours || 0,
+      l.subject || '',
+      (l.classes || []).join(', '),
+      l.title || '',
+      l.note || '',
+      statusLabel(l.status),
+      l.url || ''
+    ];
+    lines.push(row.map(csvCell).join(';'));
+  });
+
+  var bom = '\uFEFF';
+  var blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url;
-  a.download = 'jaarplanner-2026-2027-backup.json';
+  a.download = 'jaarplanner-2026-2027.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('Backup gedownload');
+  showToast('Excel-bestand gedownload');
 }
 
 function showToast(msg) {
@@ -879,7 +837,6 @@ function showToast(msg) {
 async function init() {
   loadSupabaseConfig();
   loadLessons();
-  setSyncStatus('local', 'Verbinden...');
   renderFilterChips();
 
   var opts = SCHOOL_WEEKS.map(function(w) {
@@ -910,10 +867,7 @@ async function init() {
       } else if (lessons && lessons.length > 0) {
         await upsertLessonsToSupabase(lessons);
       }
-      setSyncStatus('synced');
-    } catch (err) {
-      setSyncStatus('error');
-    }
+    } catch (err) {}
   }
 
   setTimeout(function() {
