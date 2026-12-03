@@ -686,7 +686,17 @@ function renderDayCol(week, dayKey, dayName, dateStr, wkLessons) {
 function renderLessonCard(les) {
   var meta = getSubjectMeta(les.subject);
   var hasTitle = les.title && les.title.trim() !== '';
-  var dotColor = les.status === 'done' ? '#10B981' : ((les.status === 'prepared' || hasTitle) ? '#FFD100' : '#D1D5DB');
+  var isDone = les.status === 'done';
+  var isPrepared = les.status === 'prepared';
+
+  var cardClass = 'lesson-card';
+  if (isDone) cardClass += ' status-done';
+  else if (isPrepared) cardClass += ' status-prepared';
+
+  var dotColor = isDone ? '#10B981' : ((isPrepared || hasTitle) ? '#FFD100' : '#D1D5DB');
+  var statusTag = isDone
+    ? '<span class="status-pill-tag done">Gegeven</span>'
+    : (isPrepared ? '<span class="status-pill-tag prepared">Voorbereid</span>' : '');
 
   var clsBadges = (les.classes || []).map(function(c) {
     return '<span class="cls-badge">' + esc(c) + '</span>';
@@ -696,9 +706,9 @@ function renderLessonCard(les) {
     ? '<div class="lesson-title" onclick="editLesson(\'' + les.id + '\')">' + esc(les.title) + '</div>'
     : '<div class="lesson-placeholder" onclick="editLesson(\'' + les.id + '\')">Klik om onderwerp in te vullen...</div>';
 
-  return '<div class="lesson-card" style="border-left-color:' + meta.color + ';">' +
+  return '<div class="' + cardClass + '" style="border-left-color:' + meta.color + ';">' +
     '<div class="lesson-top">' +
-      '<span><span class="status-dot" style="background:' + dotColor + ';"></span>' + esc(les.time || '') + (les.hours === 2 ? ' (2u)' : '') + '</span>' +
+      '<span><span class="status-dot" style="background:' + dotColor + ';"></span>' + esc(les.time || '') + (les.hours === 2 ? ' (2u)' : '') + statusTag + '</span>' +
       '<div class="lesson-actions">' +
         '<button type="button" class="icon-btn" onclick="copyToNextWeek(\'' + les.id + '\')" title="Zet door naar volgende lesweek">Doorzetten</button>' +
         '<button type="button" class="icon-btn" onclick="editLesson(\'' + les.id + '\')" title="Bewerken">Bewerk</button>' +
