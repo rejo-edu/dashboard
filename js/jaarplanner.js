@@ -198,7 +198,50 @@ var activeSubject = 'ALL';
 var activeClass = 'ALL';
 var currentView = 'year';
 var focusWeekIndex = CURRENT_WEEK_INDEX;
+var filtersCollapsed = false;
 var supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
+
+function syncStickyOffsets() {
+  var topbar = document.getElementById('main-topbar');
+  if (topbar) {
+    document.documentElement.style.setProperty('--topbar-height', topbar.offsetHeight + 'px');
+  }
+}
+
+function toggleFilterChips() {
+  filtersCollapsed = !filtersCollapsed;
+  applyFilterCollapseState();
+}
+
+function applyFilterCollapseState() {
+  var wrapper = document.getElementById('filter-chips-wrapper');
+  var label = document.getElementById('toggle-filters-text');
+  if (!wrapper || !label) return;
+
+  if (filtersCollapsed) {
+    wrapper.classList.add('collapsed');
+    label.textContent = 'Filters tonen';
+  } else {
+    wrapper.classList.remove('collapsed');
+    label.textContent = 'Filters verbergen';
+  }
+  updateActiveFilterBadge();
+}
+
+function updateActiveFilterBadge() {
+  var badge = document.getElementById('active-filter-count');
+  if (!badge) return;
+  var count = 0;
+  if (activeSubject !== 'ALL') count++;
+  if (activeClass !== 'ALL') count++;
+
+  if (count > 0) {
+    badge.textContent = String(count);
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
 
 function loadSupabaseConfig() {
   var raw = null;
@@ -428,6 +471,8 @@ function renderFilterChips() {
     var clsName = activeClass === c ? 'filter-chip active-class' : 'filter-chip';
     return '<button type="button" class="' + clsName + '" onclick="setClass(\'' + c + '\')">' + esc(label) + '</button>';
   }).join('');
+
+  updateActiveFilterBadge();
 }
 
 function setSubject(id) {
@@ -837,6 +882,13 @@ function showToast(msg) {
 async function init() {
   loadSupabaseConfig();
   loadLessons();
+  syncStickyOffsets();
+  window.addEventListener('resize', syncStickyOffsets);
+
+  if (window.innerWidth < 900) {
+    filtersCollapsed = true;
+  }
+  applyFilterCollapseState();
   renderFilterChips();
 
   var opts = SCHOOL_WEEKS.map(function(w) {
