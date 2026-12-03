@@ -37,6 +37,10 @@ body {
   flex-direction: column;
 }
 
+.hidden {
+  display: none !important;
+}
+
 /* =========================================================
    2. TOP HEADER MET TERUGKNOP & HUIDIGE WEEK
    ========================================================= */
@@ -296,10 +300,6 @@ body {
   border-radius: 999px;
 }
 
-.filter-count-badge.hidden {
-  display: none;
-}
-
 .filter-chips-wrapper {
   display: flex;
   flex-direction: column;
@@ -528,7 +528,7 @@ body {
 }
 
 /* =========================================================
-   6. LESDAGEN GRID (MA / WO / VR) & LESBLOKKEN
+   6. LESDAGEN GRID (MA / WO / VR), LESBLOKKEN & AGENDAPUNTEN
    ========================================================= */
 .days-grid {
   display: grid;
@@ -629,6 +629,88 @@ body {
 .lesson-card.status-done .cls-badge {
   background: #D1FAE5;
   border-color: #A7F3D0;
+}
+
+/* Agendapunt / Notitie kaart met afvinkvakje */
+.note-card {
+  background: #F0FDFA;
+  border: 1px solid #99F6E4;
+  border-left: 4px solid var(--rejo-teal);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.note-card:hover {
+  border-color: var(--rejo-teal);
+}
+
+.note-card.is-checked {
+  background: #F9FAFB;
+  border-color: #E5E7EB;
+  border-left-color: #9CA3AF;
+  opacity: 0.75;
+}
+
+.note-card-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.note-check {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.15rem;
+  accent-color: #059669;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.note-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0F766E;
+  margin-bottom: 0.2rem;
+}
+
+.note-tag {
+  background: #CCFBF1;
+  color: #115E59;
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+}
+
+.note-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--np-black);
+  word-break: break-word;
+}
+
+.note-card.is-checked .note-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.note-text {
+  font-size: 0.74rem;
+  color: #4B5563;
+  margin-top: 0.2rem;
+  word-break: break-word;
 }
 
 .lesson-top {
@@ -741,10 +823,6 @@ body {
   gap: 0.75rem;
 }
 
-.focus-bar.hidden {
-  display: none;
-}
-
 .focus-nav-group {
   display: flex;
   align-items: center;
@@ -763,10 +841,6 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-}
-
-.modal-backdrop.hidden {
-  display: none !important;
 }
 
 .modal-box {
@@ -802,6 +876,35 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+}
+
+.type-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.type-option input {
+  display: none;
+}
+
+.type-option span {
+  display: block;
+  text-align: center;
+  padding: 0.48rem 0.75rem;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border: 1.5px solid #D1D5DB;
+  background: #F9FAFB;
+  color: #374151;
+  cursor: pointer;
+}
+
+.type-option input:checked + span {
+  background: var(--np-black);
+  color: var(--np-yellow);
+  border-color: var(--np-black);
 }
 
 .form-grid-2 {
