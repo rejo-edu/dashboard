@@ -1070,3 +1070,80 @@ footer {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.hidden {
+  display: none !important;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  background: #F1F5F9;
+  padding: 0.25rem;
+  border-radius: 12px;
+  margin-bottom: 1.1rem;
+}
+
+.auth-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 0.5rem 0.65rem;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: var(--rejo-navy);
+  color: #FFFFFF;
+}
+
+.auth-form {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.auth-field label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.auth-field input {
+  width: 100%;
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.88rem;
+  color: var(--rejo-navy);
+  outline: none;
+}
+
+.auth-field input:focus {
+  border-color: var(--rejo-teal);
+}
+
+.auth-message {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  line-height: 1.4;
+}
+
+.auth-message.error {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.auth-message.success {
+  background: #DCFCE7;
+  color: #166534;
+}
