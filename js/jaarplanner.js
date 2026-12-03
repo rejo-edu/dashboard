@@ -694,25 +694,19 @@ function renderLessonCard(les) {
   else if (isPrepared) cardClass += ' status-prepared';
 
   var dotColor = isDone ? '#10B981' : ((isPrepared || hasTitle) ? '#FFD100' : '#D1D5DB');
-  var statusTag = isDone
-    ? '<span class="status-pill-tag done">Gegeven</span>'
-    : (isPrepared ? '<span class="status-pill-tag prepared">Voorbereid</span>' : '');
 
   var clsBadges = (les.classes || []).map(function(c) {
     return '<span class="cls-badge">' + esc(c) + '</span>';
   }).join('');
 
   var titleHtml = hasTitle
-    ? '<div class="lesson-title" onclick="editLesson(\'' + les.id + '\')">' + esc(les.title) + '</div>'
-    : '<div class="lesson-placeholder" onclick="editLesson(\'' + les.id + '\')">Klik om onderwerp in te vullen...</div>';
+    ? '<div class="lesson-title">' + esc(les.title) + '</div>'
+    : '<div class="lesson-placeholder">Klik om onderwerp in te vullen...</div>';
 
-  return '<div class="' + cardClass + '" style="border-left-color:' + meta.color + ';">' +
+  return '<div class="' + cardClass + '" style="border-left-color:' + meta.color + ';" onclick="editLesson(\'' + les.id + '\')" title="Klik om deze les te bewerken">' +
     '<div class="lesson-top">' +
-      '<span><span class="status-dot" style="background:' + dotColor + ';"></span>' + esc(les.time || '') + (les.hours === 2 ? ' (2u)' : '') + statusTag + '</span>' +
-      '<div class="lesson-actions">' +
-        '<button type="button" class="icon-btn" onclick="copyToNextWeek(\'' + les.id + '\')" title="Zet door naar volgende lesweek">Doorzetten</button>' +
-        '<button type="button" class="icon-btn" onclick="editLesson(\'' + les.id + '\')" title="Bewerken">Bewerk</button>' +
-      '</div>' +
+      '<span><span class="status-dot" style="background:' + dotColor + ';"></span>' + esc(les.time || '') + (les.hours === 2 ? ' (2u)' : '') + '</span>' +
+      '<span class="edit-pencil" aria-hidden="true">✎</span>' +
     '</div>' +
     '<div class="badges-wrap">' +
       '<span class="subj-badge" style="background:' + meta.bg + '; color:' + meta.text + ';">' + esc(les.subject) + '</span>' +
@@ -720,7 +714,7 @@ function renderLessonCard(les) {
     '</div>' +
     titleHtml +
     (les.note ? '<div class="lesson-note">' + esc(les.note) + '</div>' : '') +
-    (les.url ? '<a class="lesson-link" href="' + esc(les.url) + '" target="_blank" rel="noopener noreferrer">Open lesmateriaal ↗</a>' : '') +
+    (les.url ? '<a class="lesson-link" href="' + esc(les.url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Open lesmateriaal ↗</a>' : '') +
   '</div>';
 }
 
@@ -768,57 +762,8 @@ function selectFocusWeek(idx) {
 }
 
 // =========================================================
-// 7. DOORSCHUIVEN & BEWERKEN MODAL
+// 7. BEWERKEN MODAL & OPSLAG
 // =========================================================
-function copyToNextWeek(id) {
-  var src = lessons.find(function(l) { return l.id === id; });
-  if (!src) return;
-
-  var targetIdx = src.weekIndex + 1;
-  while (targetIdx < SCHOOL_WEEKS.length) {
-    var cand = SCHOOL_WEEKS[targetIdx];
-    if (!cand.isVacation && !cand.holidays[src.day]) break;
-    targetIdx++;
-  }
-
-  if (targetIdx >= SCHOOL_WEEKS.length) {
-    showToast('Einde van schooljaar bereikt');
-    return;
-  }
-
-  var targetLesson = null;
-  var existing = lessons.find(function(l) {
-    return l.weekIndex === targetIdx && l.day === src.day && (src.slotId ? l.slotId === src.slotId : l.subject === src.subject);
-  });
-
-  if (existing) {
-    existing.title = src.title;
-    existing.note = src.note;
-    existing.url = src.url;
-    existing.status = src.status === 'done' ? 'prepared' : src.status;
-    targetLesson = existing;
-  } else {
-    targetLesson = {
-      id: 'les-' + Date.now(),
-      weekIndex: targetIdx,
-      day: src.day,
-      time: src.time,
-      hours: src.hours,
-      subject: src.subject,
-      classes: src.classes.slice(),
-      title: src.title,
-      note: src.note,
-      url: src.url,
-      status: 'prepared'
-    };
-    lessons.push(targetLesson);
-  }
-
-  saveLessons(false, [targetLesson]);
-  renderApp();
-  showToast('Doorgezet naar week ' + SCHOOL_WEEKS[targetIdx].weekNo);
-}
-
 function openModal(wkIdx, dayKey) {
   document.getElementById('lesson-form').reset();
   document.getElementById('edit-id').value = '';
