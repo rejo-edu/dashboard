@@ -1,1653 +1,384 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ReJo Edu • Docentenportaal</title>
-    <style>
-        /* =========================================================
-           1. REJO EDU HUISSTIJL & VARIABELEN
-           ========================================================= */
-        :root {
-            --rejo-green: #8CC63F;
-            --rejo-green-dark: #73A82F;
-            --rejo-green-soft: #F2F9E8;
-            --rejo-teal: #2BB6A8;
-            --rejo-teal-dark: #1F9387;
-            --rejo-teal-soft: #E8F8F6;
-            --rejo-navy: #1B2A4A;
-            --rejo-navy-deep: #111C33;
-            --rejo-amber: #F59E0B;
-            --rejo-amber-soft: #FEF3C7;
-            --bg-main: #F4F7F6;
-            --bg-card: #FFFFFF;
-            --text-main: #1B2A4A;
-            --text-muted: #5A6B82;
-            --border-color: #E2E8F0;
-            --shadow-sm: 0 2px 8px rgba(27, 42, 74, 0.05);
-            --shadow-md: 0 10px 25px rgba(27, 42, 74, 0.09);
-            --radius-lg: 18px;
-            --radius-md: 12px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            line-height: 1.5;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* =========================================================
-           2. WELKOMST- & VERGRENDELSCHERM
-           ========================================================= */
-        .lock-overlay {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(135deg, var(--rejo-navy-deep) 0%, var(--rejo-navy) 55%, #1E4D5C 100%);
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.25rem;
-            transition: opacity 0.25s ease;
-        }
-
-        .lock-overlay.hidden {
-            display: none !important;
-        }
-
-        .lock-card {
-            background: var(--bg-card);
-            width: 100%;
-            max-width: 410px;
-            border-radius: 24px;
-            padding: 2.25rem 2rem;
-            text-align: center;
-            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
-            border-top: 6px solid var(--rejo-green);
-        }
-
-        .avatar-circle {
-            width: 112px;
-            height: 112px;
-            border-radius: 50%;
-            margin: 0 auto 1.15rem;
-            overflow: hidden;
-            border: 4px solid var(--rejo-green);
-            box-shadow: 0 6px 18px rgba(27, 42, 74, 0.16);
-            background: var(--rejo-teal-soft);
-            position: relative;
-        }
-
-        .avatar-circle svg,
-        .avatar-circle img {
-            width: 100%;
-            height: 100%;
-            display: block;
-            object-fit: cover;
-            object-position: top center;
-        }
-
-        .pill-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            background: var(--rejo-green-soft);
-            color: var(--rejo-navy);
-            border: 1px solid rgba(140, 198, 63, 0.45);
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.3rem 0.75rem;
-            border-radius: 999px;
-            margin-bottom: 0.65rem;
-        }
-
-        .dot-green {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--rejo-green);
-            display: inline-block;
-        }
-
-        .lock-card h1 {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: var(--rejo-navy);
-            letter-spacing: -0.02em;
-        }
-
-        .lock-card p.subtitle {
-            font-size: 0.88rem;
-            color: var(--text-muted);
-            margin-top: 0.25rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .btn-primary {
-            width: 100%;
-            background: var(--rejo-green);
-            color: var(--rejo-navy);
-            border: none;
-            border-radius: 14px;
-            padding: 0.9rem 1.25rem;
-            font-size: 0.98rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.55rem;
-            box-shadow: 0 4px 12px rgba(140, 198, 63, 0.35);
-            transition: background 0.15s ease, transform 0.1s ease;
-        }
-
-        .btn-primary:hover {
-            background: var(--rejo-green-dark);
-            color: #FFFFFF;
-        }
-
-        .btn-primary:active {
-            transform: scale(0.99);
-        }
-
-        .pin-box {
-            margin-top: 1.15rem;
-            padding-top: 1.15rem;
-            border-top: 1px solid var(--border-color);
-            text-align: left;
-        }
-
-        .pin-box.hidden {
-            display: none;
-        }
-
-        .pin-box label {
-            display: block;
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--text-muted);
-            margin-bottom: 0.4rem;
-        }
-
-        .pin-row {
-            display: flex;
-            gap: 0.5rem;
-        }
-
-        .pin-row input {
-            flex: 1;
-            border: 1.5px solid var(--border-color);
-            border-radius: 10px;
-            padding: 0.65rem 0.85rem;
-            font-size: 0.92rem;
-            outline: none;
-        }
-
-        .pin-row input:focus {
-            border-color: var(--rejo-teal);
-        }
-
-        .pin-row button {
-            background: var(--rejo-navy);
-            color: #FFFFFF;
-            border: none;
-            border-radius: 10px;
-            padding: 0.65rem 1.1rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .pin-error {
-            color: #DC2626;
-            font-size: 0.78rem;
-            font-weight: 600;
-            margin-top: 0.4rem;
-            display: none;
-        }
-
-        /* =========================================================
-           3. TOP HEADER
-           ========================================================= */
-        .topbar {
-            background: var(--rejo-navy);
-            color: #FFFFFF;
-            border-bottom: 4px solid var(--rejo-green);
-            position: sticky;
-            top: 0;
-            z-index: 30;
-            box-shadow: 0 3px 14px rgba(17, 28, 51, 0.16);
-        }
-
-        .topbar-inner {
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 0.85rem 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-
-        .brand-group {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-        }
-
-        .header-avatar {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            overflow: hidden;
-            border: 2.5px solid var(--rejo-green);
-            background: var(--rejo-teal-soft);
-            flex-shrink: 0;
-        }
-
-        .header-avatar svg,
-        .header-avatar img {
-            width: 100%;
-            height: 100%;
-            display: block;
-            object-fit: cover;
-            object-position: top center;
-        }
-
-        .brand-title {
-            font-size: 1.18rem;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        .brand-sub {
-            font-size: 0.78rem;
-            color: #CBD5E1;
-            margin-top: 0.1rem;
-        }
-
-        .status-pill {
-            background: rgba(43, 182, 168, 0.18);
-            border: 1px solid rgba(43, 182, 168, 0.45);
-            color: #A7F3D0;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.35rem 0.8rem;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn-header {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            color: #FFFFFF;
-            border-radius: 10px;
-            padding: 0.52rem 0.85rem;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            transition: background 0.15s ease;
-        }
-
-        .btn-header:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        /* =========================================================
-           4. HOOFDINDELING (GRID)
-           ========================================================= */
-        .container {
-            max-width: 1240px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 1.5rem 1.25rem 2.5rem;
-            flex: 1;
-        }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1.5rem;
-            align-items: start;
-        }
-
-        @media (min-width: 960px) {
-            .dashboard-grid {
-                grid-template-columns: 1.75fr 1fr;
-            }
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .section-header h2 {
-            font-size: 1.12rem;
-            font-weight: 800;
-            color: var(--rejo-navy);
-        }
-
-        .section-header p {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-        }
-
-        /* =========================================================
-           5. DRIE HOOFDPROJECTEN TEGELS
-           ========================================================= */
-        .projects-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        @media (min-width: 680px) {
-            .projects-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        .project-card {
-            background: var(--bg-card);
-            border: 1.5px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 1.35rem;
-            text-decoration: none;
-            color: inherit;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: var(--shadow-sm);
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-        }
-
-        .project-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .project-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 5px;
-        }
-
-        .card-green::before { background: var(--rejo-green); }
-        .card-green:hover { border-color: var(--rejo-green); }
-
-        .card-teal::before { background: var(--rejo-teal); }
-        .card-teal:hover { border-color: var(--rejo-teal); }
-
-        .card-amber::before { background: var(--rejo-amber); }
-        .card-amber:hover { border-color: var(--rejo-amber); }
-
-        .card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-            padding-top: 0.2rem;
-        }
-
-        .card-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .card-green .card-icon { background: var(--rejo-green-soft); color: var(--rejo-navy); }
-        .card-teal .card-icon { background: var(--rejo-teal-soft); color: var(--rejo-teal-dark); }
-        .card-amber .card-icon { background: var(--rejo-amber-soft); color: #B45309; }
-
-        .card-tag {
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 0.25rem 0.6rem;
-            border-radius: 999px;
-        }
-
-        .card-green .card-tag { background: var(--rejo-green-soft); color: var(--rejo-navy); }
-        .card-teal .card-tag { background: var(--rejo-teal-soft); color: var(--rejo-teal-dark); }
-        .card-amber .card-tag { background: var(--rejo-amber-soft); color: #92400E; }
-
-        .project-card h3 {
-            font-size: 1.08rem;
-            font-weight: 800;
-            color: var(--rejo-navy);
-            margin-bottom: 0.45rem;
-        }
-
-        .project-card p {
-            font-size: 0.83rem;
-            color: var(--text-muted);
-            line-height: 1.48;
-        }
-
-        .card-footer {
-            margin-top: 1.25rem;
-            padding-top: 0.85rem;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--rejo-navy);
-        }
-
-        .card-arrow {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: #F1F5F9;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.15s ease;
-        }
-
-        .card-green:hover .card-arrow { background: var(--rejo-green); }
-        .card-teal:hover .card-arrow { background: var(--rejo-teal); color: #FFFFFF; }
-        .card-amber:hover .card-arrow { background: var(--rejo-amber); }
-
-        /* =========================================================
-           6. SNELLE DAGELIJKSE TOOLS & KLASSEN
-           ========================================================= */
-        .panel-box {
-            background: var(--bg-card);
-            border: 1.5px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 1.35rem;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .class-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.35rem;
-        }
-
-        .class-chip {
-            font-size: 0.7rem;
-            font-weight: 700;
-            background: #F1F5F9;
-            color: var(--rejo-navy);
-            padding: 0.22rem 0.55rem;
-            border-radius: 6px;
-            border: 1px solid #E2E8F0;
-        }
-
-        .tools-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.65rem;
-            margin-top: 1rem;
-        }
-
-        @media (min-width: 600px) {
-            .tools-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        @media (min-width: 820px) {
-            .tools-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-        }
-
-        .tool-btn {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            padding: 0.72rem 0.85rem;
-            border-radius: var(--radius-md);
-            border: 1.5px solid var(--border-color);
-            background: #FAFCFB;
-            color: var(--rejo-navy);
-            text-decoration: none;
-            font-size: 0.82rem;
-            font-weight: 700;
-            transition: all 0.15s ease;
-        }
-
-        .tool-btn:hover {
-            border-color: var(--rejo-teal);
-            background: var(--rejo-teal-soft);
-            transform: translateY(-1px);
-        }
-
-        .tool-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        /* =========================================================
-           7. RECHTER KOLOM: KLOK, KALENDER & SPREUK
-           ========================================================= */
-        .sidebar-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 1.25rem;
-        }
-
-        .widget-title-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 0.85rem;
-        }
-
-        .widget-label {
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-        }
-
-        .week-badge {
-            background: var(--rejo-navy);
-            color: var(--rejo-green);
-            font-size: 0.74rem;
-            font-weight: 800;
-            padding: 0.22rem 0.65rem;
-            border-radius: 999px;
-        }
-
-        .clock-layout {
-            display: flex;
-            align-items: center;
-            gap: 1.1rem;
-        }
-
-        .analog-clock {
-            width: 96px;
-            height: 96px;
-            flex-shrink: 0;
-        }
-
-        .digital-time {
-            font-size: 1.85rem;
-            font-weight: 800;
-            color: var(--rejo-navy);
-            letter-spacing: -0.02em;
-            font-variant-numeric: tabular-nums;
-            line-height: 1.1;
-        }
-
-        .digital-date {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-top: 0.25rem;
-            text-transform: capitalize;
-        }
-
-        .teaching-indicator {
-            margin-top: 0.45rem;
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: var(--rejo-teal-dark);
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        /* Kalender */
-        .cal-nav {
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-
-        .cal-btn {
-            background: #F1F5F9;
-            border: none;
-            border-radius: 8px;
-            padding: 0.3rem 0.55rem;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--rejo-navy);
-            cursor: pointer;
-        }
-
-        .cal-btn:hover {
-            background: var(--rejo-green-soft);
-        }
-
-        .cal-weekdays,
-        .cal-row {
-            display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            text-align: center;
-            gap: 3px;
-            align-items: center;
-        }
-
-        .cal-weekdays {
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            margin-bottom: 0.4rem;
-        }
-
-        .cal-wk-col {
-            color: var(--rejo-teal-dark);
-        }
-
-        .cal-rows {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-
-        .cal-wk-num {
-            font-size: 0.68rem;
-            font-weight: 800;
-            color: var(--rejo-teal-dark);
-            background: var(--rejo-teal-soft);
-            border-radius: 6px;
-            padding: 0.32rem 0;
-        }
-
-        .cal-day {
-            font-size: 0.76rem;
-            font-weight: 600;
-            padding: 0.32rem 0;
-            border-radius: 7px;
-            color: var(--rejo-navy);
-        }
-
-        .cal-day.other-month {
-            color: #CBD5E1;
-        }
-
-        .cal-day.teaching-day {
-            background: var(--rejo-teal-soft);
-            color: var(--rejo-navy);
-        }
-
-        .cal-day.today {
-            background: var(--rejo-green) !important;
-            color: var(--rejo-navy) !important;
-            font-weight: 800;
-            box-shadow: 0 2px 6px rgba(140, 198, 63, 0.4);
-        }
-
-        .cal-legend {
-            margin-top: 0.85rem;
-            padding-top: 0.65rem;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.72rem;
-            color: var(--text-muted);
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
-        /* Roterende Spreuk */
-        .quote-box {
-            border-left: 4px solid var(--rejo-teal);
-        }
-
-        .quote-text {
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: var(--rejo-navy);
-            line-height: 1.45;
-            margin-bottom: 0.45rem;
-        }
-
-        .quote-author {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        .quote-controls {
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.4rem;
-            margin-top: 0.85rem;
-        }
-
-        /* =========================================================
-           8. INSTELLINGEN MODAL & TOAST
-           ========================================================= */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(17, 28, 51, 0.65);
-            z-index: 90;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-        }
-
-        .modal-backdrop.hidden {
-            display: none !important;
-        }
-
-        .modal-card {
-            background: #FFFFFF;
-            width: 100%;
-            max-width: 560px;
-            max-height: 88vh;
-            border-radius: 20px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
-        }
-
-        .modal-head {
-            background: var(--rejo-navy);
-            color: #FFFFFF;
-            padding: 1rem 1.35rem;
-            border-bottom: 4px solid var(--rejo-green);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .modal-head h3 {
-            font-size: 1rem;
-            font-weight: 800;
-        }
-
-        .modal-close {
-            background: none;
-            border: none;
-            color: #CBD5E1;
-            font-size: 1.35rem;
-            cursor: pointer;
-            line-height: 1;
-        }
-
-        .modal-body {
-            padding: 1.35rem;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .field-group label {
-            display: block;
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            margin-bottom: 0.3rem;
-        }
-
-        .field-group input {
-            width: 100%;
-            border: 1.5px solid var(--border-color);
-            border-radius: 10px;
-            padding: 0.55rem 0.75rem;
-            font-size: 0.86rem;
-        }
-
-        .tool-edit-row {
-            display: flex;
-            gap: 0.4rem;
-            margin-bottom: 0.45rem;
-        }
-
-        .tool-edit-row input {
-            border: 1.5px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.45rem 0.6rem;
-            font-size: 0.8rem;
-        }
-
-        .btn-danger-sm {
-            background: #FEE2E2;
-            color: #B91C1C;
-            border: none;
-            border-radius: 8px;
-            padding: 0 0.65rem;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .modal-foot {
-            padding: 0.9rem 1.35rem;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.5rem;
-            background: #F8FAFC;
-        }
-
-        .btn-secondary {
-            background: #FFFFFF;
-            border: 1.5px solid var(--border-color);
-            color: var(--rejo-navy);
-            border-radius: 10px;
-            padding: 0.55rem 1rem;
-            font-size: 0.84rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-save {
-            background: var(--rejo-green);
-            border: none;
-            color: var(--rejo-navy);
-            border-radius: 10px;
-            padding: 0.55rem 1.15rem;
-            font-size: 0.84rem;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 1.25rem;
-            right: 1.25rem;
-            background: var(--rejo-navy);
-            color: #FFFFFF;
-            border-left: 4px solid var(--rejo-green);
-            padding: 0.75rem 1.1rem;
-            border-radius: 12px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            box-shadow: var(--shadow-md);
-            z-index: 120;
-            opacity: 0;
-            transform: translateY(16px);
-            pointer-events: none;
-            transition: all 0.25s ease;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        footer {
-            background: #FFFFFF;
-            border-top: 1px solid var(--border-color);
-            padding: 1rem 1.25rem;
-            font-size: 0.76rem;
-            color: var(--text-muted);
-        }
-
-        .footer-inner {
-            max-width: 1240px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReJo Edu • Docentenportaal</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <!-- =========================================================
-         WELKOMST- & VERGRENDELSCHERM
-         ========================================================= -->
-    <div id="lock-screen" class="lock-overlay">
-        <div class="lock-card">
-            <div class="avatar-circle">
-                <!-- Scherpe SVG avatar in ReJo Edu huisstijl als standaard -->
-                <svg id="lock-avatar-svg" viewBox="0 0 120 120" aria-hidden="true">
-                    <rect width="120" height="120" fill="#2BB6A8"/>
-                    <rect x="18" y="20" width="84" height="46" rx="6" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2"/>
-                    <circle cx="60" cy="14" r="7" fill="#FFFFFF" fill-opacity="0.8"/>
-                    <path d="M16 120 C16 88, 38 78, 60 78 C82 78, 104 88, 104 120 Z" fill="#8CC63F"/>
-                    <path d="M43 78 L60 105 L77 78 Z" fill="#1B2A4A"/>
-                    <circle cx="60" cy="52" r="21" fill="#F5C6A5"/>
-                    <path d="M39 48 C39 30, 81 30, 81 48 C78 37, 67 34, 60 34 C53 34, 42 37, 39 48 Z" fill="#2A1E17"/>
-                    <circle cx="52" cy="50" r="2.2" fill="#1B2A4A"/>
-                    <circle cx="68" cy="50" r="2.2" fill="#1B2A4A"/>
-                    <path d="M52 59 Q60 66 68 59" fill="none" stroke="#1B2A4A" stroke-width="2.4" stroke-linecap="round"/>
-                </svg>
-                <img id="lock-avatar-img" alt="ReJo Edu Logo" style="display:none;">
-            </div>
+  <!-- =========================================================
+       WELKOMST- & VERGRENDELSCHERM
+       ========================================================= -->
+  <div id="lock-screen" class="lock-overlay">
+    <div class="lock-card">
+      <div class="avatar-circle">
+        <svg id="lock-avatar-svg" viewBox="0 0 120 120" aria-hidden="true">
+          <rect width="120" height="120" fill="#2BB6A8"/>
+          <rect x="18" y="20" width="84" height="46" rx="6" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2"/>
+          <circle cx="60" cy="14" r="7" fill="#FFFFFF" fill-opacity="0.8"/>
+          <path d="M16 120 C16 88, 38 78, 60 78 C82 78, 104 88, 104 120 Z" fill="#8CC63F"/>
+          <path d="M43 78 L60 105 L77 78 Z" fill="#1B2A4A"/>
+          <circle cx="60" cy="52" r="21" fill="#F5C6A5"/>
+          <path d="M39 48 C39 30, 81 30, 81 48 C78 37, 67 34, 60 34 C53 34, 42 37, 39 48 Z" fill="#2A1E17"/>
+          <circle cx="52" cy="50" r="2.2" fill="#1B2A4A"/>
+          <circle cx="68" cy="50" r="2.2" fill="#1B2A4A"/>
+          <path d="M52 59 Q60 66 68 59" fill="none" stroke="#1B2A4A" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <img id="lock-avatar-img" alt="ReJo Edu Logo" style="display:none;">
+      </div>
 
-            <div class="pill-badge">
-                <span class="dot-green"></span>
-                <span>Persoonlijke Werkomgeving</span>
-            </div>
+      <div class="pill-badge">
+        <span class="dot-green"></span>
+        <span>Persoonlijke Werkomgeving</span>
+      </div>
 
-            <h1>Welkom terug, René</h1>
-            <p class="subtitle">ReJo Edu Docentenportaal • Ondernemer Handel &amp; Retail</p>
+      <h1>Welkom terug, René</h1>
+      <p class="subtitle">ReJo Edu Docentenportaal • Ondernemer Handel &amp; Retail</p>
 
-            <button type="button" id="btn-open-portal" class="btn-primary" onclick="unlockPortal()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-                    <polyline points="10 17 15 12 10 7"/>
-                    <line x1="15" y1="12" x2="3" y2="12"/>
-                </svg>
-                <span>Open werkplek als René</span>
-            </button>
+      <button type="button" id="btn-open-portal" class="btn-primary" onclick="unlockPortal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+          <polyline points="10 17 15 12 10 7"/>
+          <line x1="15" y1="12" x2="3" y2="12"/>
+        </svg>
+        <span>Open werkplek als René</span>
+      </button>
 
-            <div id="pin-box" class="pin-box hidden">
-                <label for="pin-input">Toegangscode</label>
-                <form onsubmit="checkPin(event)" class="pin-row">
-                    <input type="password" id="pin-input" placeholder="Voer code in...">
-                    <button type="submit">Ga</button>
-                </form>
-                <div id="pin-error" class="pin-error">Onjuiste toegangscode.</div>
-            </div>
-        </div>
+      <div id="pin-box" class="pin-box hidden">
+        <label for="pin-input">Toegangscode</label>
+        <form onsubmit="checkPin(event)" class="pin-row">
+          <input type="password" id="pin-input" placeholder="Voer code in...">
+          <button type="submit">Ga</button>
+        </form>
+        <div id="pin-error" class="pin-error">Onjuiste toegangscode.</div>
+      </div>
     </div>
+  </div>
 
-    <!-- =========================================================
-         TOP HEADER
-         ========================================================= -->
-    <header class="topbar">
-        <div class="topbar-inner">
-            <div class="brand-group">
-                <div class="header-avatar">
-                    <svg id="header-avatar-svg" viewBox="0 0 120 120" aria-hidden="true">
-                        <rect width="120" height="120" fill="#2BB6A8"/>
-                        <path d="M16 120 C16 88, 38 78, 60 78 C82 78, 104 88, 104 120 Z" fill="#8CC63F"/>
-                        <path d="M43 78 L60 105 L77 78 Z" fill="#1B2A4A"/>
-                        <circle cx="60" cy="52" r="21" fill="#F5C6A5"/>
-                        <path d="M39 48 C39 30, 81 30, 81 48 C78 37, 67 34, 60 34 C53 34, 42 37, 39 48 Z" fill="#2A1E17"/>
-                        <circle cx="52" cy="50" r="2.2" fill="#1B2A4A"/>
-                        <circle cx="68" cy="50" r="2.2" fill="#1B2A4A"/>
-                        <path d="M52 59 Q60 66 68 59" fill="none" stroke="#1B2A4A" stroke-width="2.4" stroke-linecap="round"/>
-                    </svg>
-                    <img id="header-avatar-img" alt="ReJo Edu" style="display:none;">
-                </div>
-                <div>
-                    <div class="brand-title">
-                        <span>ReJo Edu</span>
-                        <span id="header-day-pill" class="status-pill">
-                            <span class="dot-green"></span>
-                            <span>Laden...</span>
-                        </span>
-                    </div>
-                    <div class="brand-sub">Docentenportaal • Noorderpoort Stadskanaal</div>
-                </div>
-            </div>
-
-            <div class="header-actions">
-                <button type="button" class="btn-header" onclick="nextQuote(true)" title="Nieuwe onderwijsspreuk tonen">
-                    <span>Spreuk wisselen</span>
-                </button>
-                <button type="button" class="btn-header" onclick="openSettings()">
-                    <span>Instellingen</span>
-                </button>
-                <button type="button" class="btn-header" onclick="lockPortal()">
-                    <span>Vergrendelen</span>
-                </button>
-            </div>
+  <!-- =========================================================
+       TOP HEADER
+       ========================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="header-avatar">
+          <svg id="header-avatar-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <rect width="120" height="120" fill="#2BB6A8"/>
+            <path d="M16 120 C16 88, 38 78, 60 78 C82 78, 104 88, 104 120 Z" fill="#8CC63F"/>
+            <path d="M43 78 L60 105 L77 78 Z" fill="#1B2A4A"/>
+            <circle cx="60" cy="52" r="21" fill="#F5C6A5"/>
+            <path d="M39 48 C39 30, 81 30, 81 48 C78 37, 67 34, 60 34 C53 34, 42 37, 39 48 Z" fill="#2A1E17"/>
+            <circle cx="52" cy="50" r="2.2" fill="#1B2A4A"/>
+            <circle cx="68" cy="50" r="2.2" fill="#1B2A4A"/>
+            <path d="M52 59 Q60 66 68 59" fill="none" stroke="#1B2A4A" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <img id="header-avatar-img" alt="ReJo Edu" style="display:none;">
         </div>
-    </header>
+        <div>
+          <div class="brand-title">
+            <span>ReJo Edu</span>
+            <span id="header-day-pill" class="status-pill">
+              <span class="dot-green"></span>
+              <span>Laden...</span>
+            </span>
+          </div>
+          <div class="brand-sub">Docentenportaal • Noorderpoort Stadskanaal</div>
+        </div>
+      </div>
 
-    <!-- =========================================================
-         HOOFDCONTENT
-         ========================================================= -->
-    <main class="container">
-        <div class="dashboard-grid">
+      <div class="header-actions">
+        <button type="button" class="btn-header" onclick="nextQuote(true)" title="Nieuwe onderwijsspreuk tonen">
+          <span>Spreuk wisselen</span>
+        </button>
+        <button type="button" class="btn-header" onclick="openSettings()">
+          <span>Instellingen</span>
+        </button>
+        <button type="button" class="btn-header" onclick="lockPortal()">
+          <span>Vergrendelen</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-            <!-- LINKERKOLOM: PROJECTEN & SNELLE TOOLS -->
+  <!-- =========================================================
+       HOOFDCONTENT
+       ========================================================= -->
+  <main class="container">
+    <div class="dashboard-grid">
+
+      <!-- LINKERKOLOM: PROJECTEN, SNELLE TOOLS & TAKENLIJST -->
+      <div>
+        <div class="section-header">
+          <div>
+            <h2>Mijn Onderwijsomgevingen</h2>
+            <p>Kies een platform om direct verder te werken</p>
+          </div>
+          <div class="class-chips">
+            <span class="class-chip">O6OH4</span>
+            <span class="class-chip">O5OH4</span>
+            <span class="class-chip">O4OH4</span>
+            <span class="class-chip">O6VSO</span>
+            <span class="class-chip">B6OH4</span>
+            <span class="class-chip">B6VSO</span>
+          </div>
+        </div>
+
+        <!-- 3 HOOFDPROJECTEN -->
+        <div class="projects-grid">
+          <a id="card-link-planning" href="planning.html" class="project-card card-green">
             <div>
-                <div class="section-header">
-                    <div>
-                        <h2>Mijn Onderwijsomgevingen</h2>
-                        <p>Kies een platform om direct verder te werken</p>
-                    </div>
-                    <div class="class-chips">
-                        <span class="class-chip">O6OH4</span>
-                        <span class="class-chip">O5OH4</span>
-                        <span class="class-chip">O4OH4</span>
-                        <span class="class-chip">O6VSO</span>
-                        <span class="class-chip">B6OH4</span>
-                        <span class="class-chip">B6VSO</span>
-                    </div>
+              <div class="card-top">
+                <div class="card-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
                 </div>
-
-                <!-- 3 HOOFDPROJECTEN -->
-                <div class="projects-grid">
-                    <!-- 1. Jaarplanning -->
-                    <a id="card-link-planning" href="planning.html" class="project-card card-green">
-                        <div>
-                            <div class="card-top">
-                                <div class="card-icon">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                                        <line x1="16" y1="2" x2="16" y2="6"/>
-                                        <line x1="8" y1="2" x2="8" y2="6"/>
-                                        <line x1="3" y1="10" x2="21" y2="10"/>
-                                    </svg>
-                                </div>
-                                <span class="card-tag">Lesrooster &amp; Weken</span>
-                            </div>
-                            <h3>Jaarplanning 2026-2027</h3>
-                            <p>Overzicht van alle lesweken, vakanties en vakken op maandag, woensdag en vrijdag.</p>
-                        </div>
-                        <div class="card-footer">
-                            <span>Open planning</span>
-                            <span class="card-arrow">→</span>
-                        </div>
-                    </a>
-
-                    <!-- 2. SkillTrack -->
-                    <a id="card-link-skilltrack" href="https://rejo-edu.github.io/skilltrack/" target="_blank" rel="noopener noreferrer" class="project-card card-teal">
-                        <div>
-                            <div class="card-top">
-                                <div class="card-icon">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-                                        <polyline points="17 6 23 6 23 12"/>
-                                    </svg>
-                                </div>
-                                <span class="card-tag">Voortgang &amp; SLB</span>
-                            </div>
-                            <h3>SkillTrack</h3>
-                            <p>Studentvoortgang, afgevinkte mijlpalen en SLB-overzicht volgen.</p>
-                        </div>
-                        <div class="card-footer">
-                            <span>Open SkillTrack</span>
-                            <span class="card-arrow">↗</span>
-                        </div>
-                    </a>
-
-                    <!-- 3. Keuzedelen Platform -->
-                    <a id="card-link-keuzedelen" href="https://rejo-edu.github.io/" target="_blank" rel="noopener noreferrer" class="project-card card-amber">
-                        <div>
-                            <div class="card-top">
-                                <div class="card-icon">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-                                        <polyline points="2 17 12 22 22 17"/>
-                                        <polyline points="2 12 12 17 22 12"/>
-                                    </svg>
-                                </div>
-                                <span class="card-tag">Wiki &amp; Dashboard</span>
-                            </div>
-                            <h3>Keuzedelen Platform</h3>
-                            <p>Centrale omgeving voor keuzedelen, wiki en studentopdrachten.</p>
-                        </div>
-                        <div class="card-footer">
-                            <span>Open Keuzedelen</span>
-                            <span class="card-arrow">↗</span>
-                        </div>
-                    </a>
-                </div>
-
-                <!-- SNELLE DAGELIJKSE TOOLS -->
-                <div class="panel-box">
-                    <div class="section-header" style="margin-bottom: 0.25rem;">
-                        <div>
-                            <h2>Snelle dagelijkse tools</h2>
-                            <p>Direct naar je vaste les- en werkomgevingen</p>
-                        </div>
-                    </div>
-                    <div id="tools-container" class="tools-grid">
-                        <!-- Gevuld via JS -->
-                    </div>
-                </div>
+                <span class="card-tag">Lesrooster &amp; Weken</span>
+              </div>
+              <h3>Jaarplanning 2026-2027</h3>
+              <p>Overzicht van alle lesweken, vakanties en vakken op maandag, woensdag en vrijdag.</p>
             </div>
+            <div class="card-footer">
+              <span>Open planning</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </a>
 
-            <!-- RECHTERKOLOM: KLOK, KALENDER & ROTERENDE SPREUK -->
-            <aside class="sidebar-stack">
-
-                <!-- 1. LIVE KLOK -->
-                <div class="panel-box">
-                    <div class="widget-title-row">
-                        <span class="widget-label">Actuele Tijd</span>
-                        <span id="clock-week" class="week-badge">Week --</span>
-                    </div>
-
-                    <div class="clock-layout">
-                        <svg class="analog-clock" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="46" fill="#F8FAFC" stroke="#1B2A4A" stroke-width="3.5"/>
-                            <circle cx="50" cy="50" r="40" fill="none" stroke="#8CC63F" stroke-width="1.5" stroke-dasharray="2 4"/>
-                            <line x1="50" y1="9" x2="50" y2="15" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
-                            <line x1="91" y1="50" x2="85" y2="50" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
-                            <line x1="50" y1="91" x2="50" y2="85" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
-                            <line x1="9" y1="50" x2="15" y2="50" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
-                            <line id="hand-hour" x1="50" y1="50" x2="50" y2="27" stroke="#1B2A4A" stroke-width="3.5" stroke-linecap="round"/>
-                            <line id="hand-min" x1="50" y1="50" x2="50" y2="18" stroke="#2BB6A8" stroke-width="2.5" stroke-linecap="round"/>
-                            <line id="hand-sec" x1="50" y1="56" x2="50" y2="15" stroke="#8CC63F" stroke-width="1.5" stroke-linecap="round"/>
-                            <circle cx="50" cy="50" r="3.5" fill="#1B2A4A"/>
-                            <circle cx="50" cy="50" r="1.5" fill="#8CC63F"/>
-                        </svg>
-
-                        <div>
-                            <div id="digital-clock" class="digital-time">00:00:00</div>
-                            <div id="digital-date" class="digital-date">Laden...</div>
-                            <div id="clock-status" class="teaching-indicator">
-                                <span class="dot-green"></span>
-                                <span>Werkdag</span>
-                            </div>
-                        </div>
-                    </div>
+          <a id="card-link-skilltrack" href="https://rejo-edu.github.io/skilltrack/" target="_blank" rel="noopener noreferrer" class="project-card card-teal">
+            <div>
+              <div class="card-top">
+                <div class="card-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                    <polyline points="17 6 23 6 23 12"/>
+                  </svg>
                 </div>
+                <span class="card-tag">Voortgang &amp; SLB</span>
+              </div>
+              <h3>SkillTrack</h3>
+              <p>Studentvoortgang, afgevinkte mijlpalen en SLB-overzicht volgen.</p>
+            </div>
+            <div class="card-footer">
+              <span>Open SkillTrack</span>
+              <span class="card-arrow">↗</span>
+            </div>
+          </a>
 
-                <!-- 2. COMPACTE MAANDKALENDER -->
-                <div class="panel-box">
-                    <div class="widget-title-row">
-                        <span id="cal-title" class="widget-label" style="color: var(--rejo-navy); font-size: 0.85rem;">Maand Jaar</span>
-                        <div class="cal-nav">
-                            <button type="button" class="cal-btn" onclick="moveMonth(-1)" title="Vorige maand">&lt;</button>
-                            <button type="button" class="cal-btn" onclick="resetMonth()">Vandaag</button>
-                            <button type="button" class="cal-btn" onclick="moveMonth(1)" title="Volgende maand">&gt;</button>
-                        </div>
-                    </div>
-
-                    <div class="cal-weekdays">
-                        <div class="cal-wk-col">Wk</div>
-                        <div>Ma</div>
-                        <div>Di</div>
-                        <div>Wo</div>
-                        <div>Do</div>
-                        <div>Vr</div>
-                        <div>Za</div>
-                        <div>Zo</div>
-                    </div>
-
-                    <div id="cal-body" class="cal-rows"></div>
-
-                    <div class="cal-legend">
-                        <div class="legend-item">
-                            <span style="width:10px;height:10px;border-radius:3px;background:var(--rejo-green);display:inline-block;"></span>
-                            <span>Vandaag</span>
-                        </div>
-                        <div class="legend-item">
-                            <span style="width:10px;height:10px;border-radius:3px;background:var(--rejo-teal-soft);border:1px solid var(--rejo-teal);display:inline-block;"></span>
-                            <span>Lesdag (Ma/Wo/Vr)</span>
-                        </div>
-                    </div>
+          <a id="card-link-keuzedelen" href="https://rejo-edu.github.io/" target="_blank" rel="noopener noreferrer" class="project-card card-amber">
+            <div>
+              <div class="card-top">
+                <div class="card-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                    <polyline points="2 17 12 22 22 17"/>
+                    <polyline points="2 12 12 17 22 12"/>
+                  </svg>
                 </div>
-
-                <!-- 3. ROTERENDE EDUCATIEVE SPREUK -->
-                <div class="panel-box quote-box">
-                    <div class="widget-title-row" style="margin-bottom: 0.5rem;">
-                        <span class="widget-label" style="color: var(--rejo-teal-dark);">Onderwijs &amp; Praktijk</span>
-                    </div>
-                    <div id="quote-text" class="quote-text">
-                        Leren gebeurt pas echt wanneer studenten zelf keuzes durven maken in de praktijk.
-                    </div>
-                    <div id="quote-author" class="quote-author">
-                        — Praktijkwijsheid MBO
-                    </div>
-                    <div class="quote-controls">
-                        <button type="button" class="cal-btn" onclick="openSettings()">+ Eigen spreuk</button>
-                        <button type="button" class="cal-btn" onclick="nextQuote(true)">Volgende →</button>
-                    </div>
-                </div>
-
-            </aside>
+                <span class="card-tag">Wiki &amp; Dashboard</span>
+              </div>
+              <h3>Keuzedelen Platform</h3>
+              <p>Centrale omgeving voor keuzedelen, wiki en studentopdrachten.</p>
+            </div>
+            <div class="card-footer">
+              <span>Open Keuzedelen</span>
+              <span class="card-arrow">↗</span>
+            </div>
+          </a>
         </div>
-    </main>
 
-    <footer>
-        <div class="footer-inner">
-            <span><strong>ReJo Edu</strong> • Docentenportaal Ondernemer Handel &amp; Retail</span>
-            <span>Klaar voor GitHub Pages (rejo-edu)</span>
+        <!-- SNELLE DAGELIJKSE TOOLS -->
+        <div class="panel-box">
+          <div class="section-header" style="margin-bottom: 0.25rem;">
+            <div>
+              <h2>Snelle dagelijkse tools</h2>
+              <p>Direct naar je vaste les- en werkomgevingen</p>
+            </div>
+          </div>
+          <div id="tools-container" class="tools-grid"></div>
         </div>
-    </footer>
 
-    <!-- =========================================================
-         INSTELLINGEN MODAL
-         ========================================================= -->
-    <div id="settings-modal" class="modal-backdrop hidden">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h3>Portaal &amp; Koppelingen Instellen</h3>
-                <button type="button" class="modal-close" onclick="closeSettings()">&times;</button>
+        <!-- SNELLE TAKENLIJST -->
+        <div class="panel-box todo-panel">
+          <div class="section-header" style="margin-bottom: 0.25rem;">
+            <div>
+              <h2>Snelle takenlijst</h2>
+              <p>Korte actiepunten voor vandaag of deze lesweek</p>
             </div>
-            <div class="modal-body">
-                <div class="field-group">
-                    <label for="inp-planning">Link Jaarplanning</label>
-                    <input type="text" id="inp-planning">
-                </div>
-                <div class="field-group">
-                    <label for="inp-skilltrack">Link SkillTrack</label>
-                    <input type="text" id="inp-skilltrack">
-                </div>
-                <div class="field-group">
-                    <label for="inp-keuzedelen">Link Keuzedelen Platform</label>
-                    <input type="text" id="inp-keuzedelen">
-                </div>
-                <div class="field-group">
-                    <label for="inp-pin">Optionele toegangscode bij openen (leeg laten = direct openen)</label>
-                    <input type="text" id="inp-pin" placeholder="Bijv. 2026">
-                </div>
+            <span id="todo-counter" class="todo-badge">0 open</span>
+          </div>
 
-                <div class="field-group">
-                    <label>Snelle dagelijkse tools</label>
-                    <div id="settings-tools-container"></div>
-                    <div class="tool-edit-row" style="margin-top:0.5rem;">
-                        <input type="text" id="new-tool-title" placeholder="Naam tool" style="width:35%;">
-                        <input type="text" id="new-tool-link" placeholder="https://..." style="flex:1;">
-                        <button type="button" class="cal-btn" onclick="addToolFromSettings()">+ Voeg toe</button>
-                    </div>
-                </div>
+          <form class="todo-form" onsubmit="addTodo(event)">
+            <input type="text" id="todo-input" class="todo-input" placeholder="Nieuwe taak typen (bijv. Opdracht O6OH4 klaarzetten)..." autocomplete="off">
+            <button type="submit" class="todo-add-btn">+ Toevoegen</button>
+          </form>
 
-                <div class="field-group">
-                    <label>Eigen onderwijsspreuk toevoegen</label>
-                    <div class="tool-edit-row">
-                        <input type="text" id="new-quote-inp" placeholder="Typ een korte praktijksituatie of spreuk..." style="flex:1;">
-                        <button type="button" class="cal-btn" onclick="addQuoteFromSettings()">+ Toevoegen</button>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-foot">
-                <button type="button" class="btn-secondary" onclick="closeSettings()">Annuleren</button>
-                <button type="button" class="btn-save" onclick="saveSettings()">Opslaan</button>
-            </div>
+          <ul id="todo-list" class="todo-list"></ul>
+
+          <div id="todo-footer" class="todo-footer-actions" style="display:none;">
+            <button type="button" class="cal-btn" onclick="clearCompletedTodos()">Afgevinkte taken wissen</button>
+          </div>
         </div>
+      </div>
+
+      <!-- RECHTERKOLOM: KLOK, KALENDER & ROTERENDE SPREUK -->
+      <aside class="sidebar-stack">
+
+        <!-- 1. LIVE KLOK -->
+        <div class="panel-box">
+          <div class="widget-title-row">
+            <span class="widget-label">Actuele Tijd</span>
+            <span id="clock-week" class="week-badge">Week --</span>
+          </div>
+
+          <div class="clock-layout">
+            <svg class="analog-clock" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="46" fill="#F8FAFC" stroke="#1B2A4A" stroke-width="3.5"/>
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#8CC63F" stroke-width="1.5" stroke-dasharray="2 4"/>
+              <line x1="50" y1="9" x2="50" y2="15" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="91" y1="50" x2="85" y2="50" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="50" y1="91" x2="50" y2="85" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="9" y1="50" x2="15" y2="50" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
+              <line id="hand-hour" x1="50" y1="50" x2="50" y2="27" stroke="#1B2A4A" stroke-width="3.5" stroke-linecap="round"/>
+              <line id="hand-min" x1="50" y1="50" x2="50" y2="18" stroke="#2BB6A8" stroke-width="2.5" stroke-linecap="round"/>
+              <line id="hand-sec" x1="50" y1="56" x2="50" y2="15" stroke="#8CC63F" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="3.5" fill="#1B2A4A"/>
+              <circle cx="50" cy="50" r="1.5" fill="#8CC63F"/>
+            </svg>
+
+            <div>
+              <div id="digital-clock" class="digital-time">00:00:00</div>
+              <div id="digital-date" class="digital-date">Laden...</div>
+              <div id="clock-status" class="teaching-indicator">
+                <span class="dot-green"></span>
+                <span>Werkdag</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. COMPACTE MAANDKALENDER -->
+        <div class="panel-box">
+          <div class="widget-title-row">
+            <span id="cal-title" class="widget-label" style="color: var(--rejo-navy); font-size: 0.85rem;">Maand Jaar</span>
+            <div class="cal-nav">
+              <button type="button" class="cal-btn" onclick="moveMonth(-1)" title="Vorige maand">&lt;</button>
+              <button type="button" class="cal-btn" onclick="resetMonth()">Vandaag</button>
+              <button type="button" class="cal-btn" onclick="moveMonth(1)" title="Volgende maand">&gt;</button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays">
+            <div class="cal-wk-col">Wk</div>
+            <div>Ma</div>
+            <div>Di</div>
+            <div>Wo</div>
+            <div>Do</div>
+            <div>Vr</div>
+            <div>Za</div>
+            <div>Zo</div>
+          </div>
+
+          <div id="cal-body" class="cal-rows"></div>
+
+          <div class="cal-legend">
+            <div class="legend-item">
+              <span style="width:10px;height:10px;border-radius:3px;background:var(--rejo-green);display:inline-block;"></span>
+              <span>Vandaag</span>
+            </div>
+            <div class="legend-item">
+              <span style="width:10px;height:10px;border-radius:3px;background:var(--rejo-teal-soft);border:1px solid var(--rejo-teal);display:inline-block;"></span>
+              <span>Lesdag (Ma/Wo/Vr)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ROTERENDE EDUCATIEVE SPREUK -->
+        <div class="panel-box quote-box">
+          <div class="widget-title-row" style="margin-bottom: 0.5rem;">
+            <span class="widget-label" style="color: var(--rejo-teal-dark);">Onderwijs &amp; Praktijk</span>
+          </div>
+          <div id="quote-text" class="quote-text">
+            Leren gebeurt pas echt wanneer studenten zelf keuzes durven maken in de praktijk.
+          </div>
+          <div id="quote-author" class="quote-author">
+            — Praktijkwijsheid MBO
+          </div>
+          <div class="quote-controls">
+            <button type="button" class="cal-btn" onclick="openSettings()">+ Eigen spreuk</button>
+            <button type="button" class="cal-btn" onclick="nextQuote(true)">Volgende →</button>
+          </div>
+        </div>
+
+      </aside>
     </div>
+  </main>
 
-    <div id="toast" class="toast">Opgeslagen</div>
+  <footer>
+    <div class="footer-inner">
+      <span><strong>ReJo Edu</strong> • Docentenportaal Ondernemer Handel &amp; Retail</span>
+      <span>Klaar voor GitHub Pages (rejo-edu)</span>
+    </div>
+  </footer>
 
-    <!-- =========================================================
-         JAVASCRIPT (100% ZELFSTANDIG EN FOUTBESTENDIG)
-         ========================================================= -->
-    <script>
-        // 1. Veilige geheugen + localStorage opslag (crasht nooit in iframes)
-        var memoryStore = {};
-        function readStore(key) {
-            try {
-                return window.localStorage.getItem(key);
-            } catch (err) {
-                return memoryStore[key] || null;
-            }
-        }
-        function writeStore(key, val) {
-            memoryStore[key] = val;
-            try {
-                window.localStorage.setItem(key, val);
-            } catch (err) {}
-        }
+  <!-- =========================================================
+       INSTELLINGEN MODAL
+       ========================================================= -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Portaal &amp; Koppelingen Instellen</h3>
+        <button type="button" class="modal-close" onclick="closeSettings()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="inp-planning">Link Jaarplanning</label>
+          <input type="text" id="inp-planning">
+        </div>
+        <div class="field-group">
+          <label for="inp-skilltrack">Link SkillTrack</label>
+          <input type="text" id="inp-skilltrack">
+        </div>
+        <div class="field-group">
+          <label for="inp-keuzedelen">Link Keuzedelen Platform</label>
+          <input type="text" id="inp-keuzedelen">
+        </div>
+        <div class="field-group">
+          <label for="inp-pin">Optionele toegangscode bij openen (leeg laten = direct openen)</label>
+          <input type="text" id="inp-pin" placeholder="Bijv. 2026">
+        </div>
 
-        // 2. Standaard configuratie
-        var STORAGE_KEY = 'rejo_edu_portal_v4';
-        var defaultConfig = {
-            planningUrl: 'planning.html',
-            skilltrackUrl: 'https://rejo-edu.github.io/skilltrack/',
-            keuzedelenUrl: 'https://rejo-edu.github.io/',
-            pinCode: '',
-            tools: [
-                { name: 'Noorderportal', url: 'https://www.noorderportal.nl/', color: '#8CC63F' },
-                { name: 'Gemini', url: 'https://gemini.google.com/', color: '#2BB6A8' },
-                { name: 'Itslearning', url: 'https://noorderpoort.itslearning.com/', color: '#F59E0B' },
-                { name: 'LessonUp', url: 'https://www.lessonup.com/', color: '#8CC63F' },
-                { name: 'Microsoft Teams', url: 'https://teams.microsoft.com/', color: '#4F46E5' },
-                { name: 'Outlook Mail', url: 'https://outlook.office.com/', color: '#0284C7' },
-                { name: 'GitHub ReJo', url: 'https://github.com/rejo-edu', color: '#1B2A4A' }
-            ],
-            quotes: [
-                { text: 'Leren gebeurt pas echt wanneer studenten zelf keuzes durven maken in de praktijk.', author: 'Praktijkwijsheid MBO' },
-                { text: 'Een goede ondernemer wacht niet tot de klant binnenloopt, maar verdiept zich eerst in wat die klant zoekt.', author: 'Ondernemer Handel' },
-                { text: 'Fouten maken tijdens een project op school is de beste en goedkoopste voorbereiding op de werkvloer.', author: 'BPV & Praktijk' },
-                { text: 'Heldere structuur in de les geeft studenten de ruimte om zelfstandig aan de slag te gaan.', author: 'Didactiek in het MBO' },
-                { text: 'Kleine stappen vooruit elke lesweek leveren aan het einde van het jaar het grootste resultaat op.', author: 'ReJo Edu' },
-                { text: 'Goede vragen stellen aan een ondernemer levert meer inzicht op dan tien pagina’s theorie lezen.', author: 'Projectonderwijs' }
-            ]
-        };
+        <div class="field-group">
+          <label>Snelle dagelijkse tools</label>
+          <div id="settings-tools-container"></div>
+          <div class="tool-edit-row" style="margin-top:0.5rem;">
+            <input type="text" id="new-tool-title" placeholder="Naam tool" style="width:35%;">
+            <input type="text" id="new-tool-link" placeholder="https://..." style="flex:1;">
+            <button type="button" class="cal-btn" onclick="addToolFromSettings()">+ Voeg toe</button>
+          </div>
+        </div>
 
-        var config = JSON.parse(JSON.stringify(defaultConfig));
-        var draftTools = [];
-        var quoteIndex = 0;
-        var quoteInterval = null;
-        var calDate = new Date();
+        <div class="field-group">
+          <label>Eigen onderwijsspreuk toevoegen</label>
+          <div class="tool-edit-row">
+            <input type="text" id="new-quote-inp" placeholder="Typ een korte praktijksituatie of spreuk..." style="flex:1;">
+            <button type="button" class="cal-btn" onclick="addQuoteFromSettings()">+ Toevoegen</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeSettings()">Annuleren</button>
+        <button type="button" class="btn-save" onclick="saveSettings()">Opslaan</button>
+      </div>
+    </div>
+  </div>
 
-        function loadConfig() {
-            var raw = readStore(STORAGE_KEY);
-            if (raw) {
-                try {
-                    var parsed = JSON.parse(raw);
-                    if (parsed.planningUrl) config.planningUrl = parsed.planningUrl;
-                    if (parsed.skilltrackUrl) config.skilltrackUrl = parsed.skilltrackUrl;
-                    if (parsed.keuzedelenUrl) config.keuzedelenUrl = parsed.keuzedelenUrl;
-                    if (typeof parsed.pinCode === 'string') config.pinCode = parsed.pinCode;
-                    if (Array.isArray(parsed.tools) && parsed.tools.length) config.tools = parsed.tools;
-                    if (Array.isArray(parsed.quotes) && parsed.quotes.length) config.quotes = parsed.quotes;
-                } catch (e) {}
-            }
-        }
+  <div id="toast" class="toast">Opgeslagen</div>
 
-        // 3. Logo achtergrond-check (toont ReJo Edu.jpeg alleen als het bestand echt bestaat)
-        function loadAvatarImage() {
-            var paths = ['ReJo Edu.jpeg', 'ReJo%20Edu.jpeg', './ReJo Edu.jpeg'];
-            var idx = 0;
-            function tryNext() {
-                if (idx >= paths.length) return;
-                var path = paths[idx++];
-                var img = new Image();
-                img.onload = function() {
-                    var lockImg = document.getElementById('lock-avatar-img');
-                    var headImg = document.getElementById('header-avatar-img');
-                    var lockSvg = document.getElementById('lock-avatar-svg');
-                    var headSvg = document.getElementById('header-avatar-svg');
-                    if (lockImg) { lockImg.src = path; lockImg.style.display = 'block'; }
-                    if (headImg) { headImg.src = path; headImg.style.display = 'block'; }
-                    if (lockSvg) lockSvg.style.display = 'none';
-                    if (headSvg) headSvg.style.display = 'none';
-                };
-                img.onerror = tryNext;
-                img.src = path;
-            }
-            tryNext();
-        }
-
-        // 4. Ontgrendelen & Vergrendelen
-        function syncPinVisibility() {
-            var pinBox = document.getElementById('pin-box');
-            if (!pinBox) return;
-            if (config.pinCode && config.pinCode.trim() !== '') {
-                pinBox.classList.remove('hidden');
-            } else {
-                pinBox.classList.add('hidden');
-            }
-        }
-
-        function unlockPortal() {
-            if (config.pinCode && config.pinCode.trim() !== '') {
-                var pinBox = document.getElementById('pin-box');
-                var pinInp = document.getElementById('pin-input');
-                if (pinBox) pinBox.classList.remove('hidden');
-                if (pinInp) pinInp.focus();
-                return;
-            }
-            var lockEl = document.getElementById('lock-screen');
-            if (lockEl) lockEl.classList.add('hidden');
-        }
-
-        function checkPin(e) {
-            if (e) e.preventDefault();
-            var val = (document.getElementById('pin-input').value || '').trim();
-            var err = document.getElementById('pin-error');
-            if (val === config.pinCode.trim()) {
-                err.style.display = 'none';
-                document.getElementById('lock-screen').classList.add('hidden');
-            } else {
-                err.style.display = 'block';
-            }
-        }
-
-        function lockPortal() {
-            document.getElementById('pin-input').value = '';
-            document.getElementById('pin-error').style.display = 'none';
-            syncPinVisibility();
-            document.getElementById('lock-screen').classList.remove('hidden');
-        }
-
-        // 5. Render Project Links & Snelle Tools
-        function esc(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function renderLinksAndTools() {
-            document.getElementById('card-link-planning').href = config.planningUrl;
-            document.getElementById('card-link-skilltrack').href = config.skilltrackUrl;
-            document.getElementById('card-link-keuzedelen').href = config.keuzedelenUrl;
-
-            var container = document.getElementById('tools-container');
-            container.innerHTML = config.tools.map(function(t) {
-                return '<a class="tool-btn" href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">' +
-                    '<span class="tool-dot" style="background:' + esc(t.color || '#2BB6A8') + ';"></span>' +
-                    '<span>' + esc(t.name) + '</span>' +
-                '</a>';
-            }).join('');
-        }
-
-        // 6. Klok & Lesdag Status
-        function getISOWeek(date) {
-            var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-            var dayNum = d.getUTCDay() || 7;
-            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-            var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-        }
-
-        function pad2(n) {
-            return n < 10 ? '0' + n : '' + n;
-        }
-
-        function updateClock() {
-            var now = new Date();
-            var h = now.getHours();
-            var m = now.getMinutes();
-            var s = now.getSeconds();
-
-            document.getElementById('digital-clock').textContent = pad2(h) + ':' + pad2(m) + ':' + pad2(s);
-
-            var months = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
-            var days = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
-            document.getElementById('digital-date').textContent = days[now.getDay()] + ' ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
-
-            var wk = getISOWeek(now);
-            document.getElementById('clock-week').textContent = 'Week ' + wk;
-
-            var dow = now.getDay();
-            var scheduleMap = {
-                1: 'Lesdag • B6OH4 / B6VSO',
-                3: 'Lesdag • O4OH4 / O5OH4 / O6VSO / O6OH4',
-                5: 'Lesdag • O5OH4 / O6OH4 / O6VSO'
-            };
-            var statusText = scheduleMap[dow] || (dow === 0 || dow === 6 ? 'Weekend' : 'Voorbereiding & Ontwikkeling');
-
-            document.getElementById('clock-status').innerHTML = '<span class="dot-green"></span><span>' + statusText + '</span>';
-            document.getElementById('header-day-pill').innerHTML = '<span class="dot-green"></span><span>Wk ' + wk + ' • ' + statusText + '</span>';
-
-            document.getElementById('hand-sec').setAttribute('transform', 'rotate(' + (s * 6) + ' 50 50)');
-            document.getElementById('hand-min').setAttribute('transform', 'rotate(' + (m * 6 + s * 0.1) + ' 50 50)');
-            document.getElementById('hand-hour').setAttribute('transform', 'rotate(' + ((h % 12) * 30 + m * 0.5) + ' 50 50)');
-        }
-
-        // 7. Compacte Maandkalender
-        function renderCalendar() {
-            var y = calDate.getFullYear();
-            var m = calDate.getMonth();
-            var today = new Date();
-            var months = ['Januari', 'Februari', 'Maart', 'April', 'Mei', 'Juni', 'Juli', 'Augustus', 'September', 'Oktober', 'November', 'December'];
-
-            document.getElementById('cal-title').textContent = months[m] + ' ' + y;
-
-            var first = new Date(y, m, 1);
-            var offset = first.getDay() - 1;
-            if (offset < 0) offset = 6;
-            var daysInMonth = new Date(y, m + 1, 0).getDate();
-
-            var html = '';
-            var dayNum = 1 - offset;
-
-            for (var r = 0; r < 6; r++) {
-                if (dayNum > daysInMonth) break;
-                var rowMonday = new Date(y, m, dayNum);
-                var wk = getISOWeek(rowMonday);
-
-                html += '<div class="cal-row">';
-                html += '<div class="cal-wk-num">' + wk + '</div>';
-
-                for (var c = 0; c < 7; c++) {
-                    var cell = new Date(y, m, dayNum);
-                    var inMonth = cell.getMonth() === m;
-                    var isToday = cell.toDateString() === today.toDateString();
-                    var isTeaching = inMonth && (c === 0 || c === 2 || c === 4);
-
-                    var cls = 'cal-day';
-                    if (!inMonth) cls += ' other-month';
-                    else if (isToday) cls += ' today';
-                    else if (isTeaching) cls += ' teaching-day';
-
-                    html += '<div class="' + cls + '">' + cell.getDate() + '</div>';
-                    dayNum++;
-                }
-                html += '</div>';
-            }
-
-            document.getElementById('cal-body').innerHTML = html;
-        }
-
-        function moveMonth(delta) {
-            calDate.setMonth(calDate.getMonth() + delta);
-            renderCalendar();
-        }
-
-        function resetMonth() {
-            calDate = new Date();
-            renderCalendar();
-        }
-
-        // 8. Roterende Educatieve Spreuken
-        function renderQuote() {
-            if (!config.quotes.length) return;
-            var q = config.quotes[quoteIndex % config.quotes.length];
-            document.getElementById('quote-text').textContent = q.text;
-            document.getElementById('quote-author').textContent = '— ' + q.author;
-        }
-
-        function nextQuote(resetTimer) {
-            quoteIndex = (quoteIndex + 1) % config.quotes.length;
-            renderQuote();
-            if (resetTimer) startQuoteLoop();
-        }
-
-        function startQuoteLoop() {
-            if (quoteInterval) clearInterval(quoteInterval);
-            quoteInterval = setInterval(function() { nextQuote(false); }, 15000);
-        }
-
-        // 9. Instellingen Modal
-        function openSettings() {
-            document.getElementById('inp-planning').value = config.planningUrl;
-            document.getElementById('inp-skilltrack').value = config.skilltrackUrl;
-            document.getElementById('inp-keuzedelen').value = config.keuzedelenUrl;
-            document.getElementById('inp-pin').value = config.pinCode || '';
-            draftTools = JSON.parse(JSON.stringify(config.tools));
-            renderDraftTools();
-            document.getElementById('settings-modal').classList.remove('hidden');
-        }
-
-        function closeSettings() {
-            document.getElementById('settings-modal').classList.add('hidden');
-        }
-
-        function renderDraftTools() {
-            var wrap = document.getElementById('settings-tools-container');
-            wrap.innerHTML = draftTools.map(function(t, i) {
-                return '<div class="tool-edit-row">' +
-                    '<input type="text" value="' + esc(t.name) + '" onchange="draftTools[' + i + '].name=this.value" style="width:35%;">' +
-                    '<input type="text" value="' + esc(t.url) + '" onchange="draftTools[' + i + '].url=this.value" style="flex:1;">' +
-                    '<button type="button" class="btn-danger-sm" onclick="removeDraftTool(' + i + ')">✕</button>' +
-                '</div>';
-            }).join('');
-        }
-
-        function removeDraftTool(idx) {
-            draftTools.splice(idx, 1);
-            renderDraftTools();
-        }
-
-        function addToolFromSettings() {
-            var name = document.getElementById('new-tool-title').value.trim();
-            var url = document.getElementById('new-tool-link').value.trim();
-            if (!name || !url) return;
-            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-            draftTools.push({ name: name, url: url, color: '#2BB6A8' });
-            document.getElementById('new-tool-title').value = '';
-            document.getElementById('new-tool-link').value = '';
-            renderDraftTools();
-        }
-
-        function addQuoteFromSettings() {
-            var qText = document.getElementById('new-quote-inp').value.trim();
-            if (!qText) return;
-            config.quotes.unshift({ text: qText, author: 'René de Jonge' });
-            document.getElementById('new-quote-inp').value = '';
-            quoteIndex = 0;
-            renderQuote();
-            showToast('Spreuk toegevoegd');
-        }
-
-        function saveSettings() {
-            config.planningUrl = document.getElementById('inp-planning').value.trim() || 'planning.html';
-            config.skilltrackUrl = document.getElementById('inp-skilltrack').value.trim() || 'https://rejo-edu.github.io/skilltrack/';
-            config.keuzedelenUrl = document.getElementById('inp-keuzedelen').value.trim() || 'https://rejo-edu.github.io/';
-            config.pinCode = document.getElementById('inp-pin').value.trim();
-            config.tools = draftTools.filter(function(t) { return t.name && t.url; });
-
-            writeStore(STORAGE_KEY, JSON.stringify(config));
-            renderLinksAndTools();
-            syncPinVisibility();
-            closeSettings();
-            showToast('Instellingen opgeslagen');
-        }
-
-        function showToast(msg) {
-            var el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.add('show');
-            setTimeout(function() { el.classList.remove('show'); }, 2400);
-        }
-
-        // 10. Opstarten
-        loadConfig();
-        loadAvatarImage();
-        syncPinVisibility();
-        renderLinksAndTools();
-        updateClock();
-        setInterval(updateClock, 1000);
-        renderCalendar();
-        renderQuote();
-        startQuoteLoop();
-    </script>
+  <script src="js/app.js"></script>
 </body>
 </html>
