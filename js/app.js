@@ -6,7 +6,10 @@ var sbClient = (window.supabase && window.supabase.createClient)
   : null;
 
 var currentUser = null;
-var currentProfile = { full_name: '', role: 'docent' };
+var currentProfile = { full_name: '', role: 'docent', approved: false, active_team_id: null };
+var userTeams = [];
+var userClasses = [];
+var userTeachingDays = ['ma', 'wo', 'vr'];
 var authMode = 'login';
 
 var memoryStore = {};
@@ -56,8 +59,13 @@ var quoteIndex = 0;
 var quoteInterval = null;
 var calDate = new Date();
 
+function configStoreKey() {
+  return currentUser && currentUser.id ? (STORAGE_KEY + '_' + currentUser.id) : STORAGE_KEY;
+}
+
 function loadConfig() {
-  var raw = readStore(STORAGE_KEY);
+  config = JSON.parse(JSON.stringify(defaultConfig));
+  var raw = readStore(configStoreKey()) || readStore(STORAGE_KEY);
   if (raw) {
     try {
       var parsed = JSON.parse(raw);
@@ -68,6 +76,44 @@ function loadConfig() {
       if (Array.isArray(parsed.quotes) && parsed.quotes.length) config.quotes = parsed.quotes;
     } catch (e) {}
   }
+}
+
+async function loadPortalSettingsFromSupabase() {
+  if (!sbClient || !currentUser) return;
+  try {
+    var res = await sbClient
+      .from('portal_instellingen')
+      .select('planning_url, skilltrack_url, keuzedelen_url, tools, quotes')
+      .eq('user_id', currentUser.id)
+      .maybeSingle();
+
+    if (!res.error && res.data) {
+      if (res.data.planning_url) config.planningUrl = res.data.planning_url;
+      if (res.data.skilltrack_url) config.skilltrackUrl = res.data.skilltrack_url;
+      if (res.data.keuzedelen_url) config.keuzedelenUrl = res.data.keuzedelen_url;
+      if (Array.isArray(res.data.tools) && res.data.tools.length) config.tools = res.data.tools;
+      if (Array.isArray(res.data.quotes) && res.data.quotes.length) config.quotes = res.data.quotes;
+      writeStore(configStoreKey(), JSON.stringify(config));
+    }
+  } catch (e) {}
+}
+
+async function savePortalSettingsToSupabase() {
+  writeStore(configStoreKey(), JSON.stringify(config));
+  if (!sbClient || !currentUser) return;
+  try {
+    await sbClient
+      .from('portal_instellingen')
+      .upsert({
+        user_id: currentUser.id,
+        planning_url: config.planningUrl,
+        skilltrack_url: config.skilltrackUrl,
+        keuzedelen_url: config.keuzedelenUrl,
+        tools: config.tools,
+        quotes: config.quotes,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+  } catch (e) {}
 }
 
 function loadAvatarImage() {
@@ -198,7 +244,7 @@ function renderProjectsGrid() {
             '<span class="card-tag">Super Admin</span>' +
           '</div>' +
           '<h3>Keuzedelen Platform</h3>' +
-          '<p>Jouw eigen beheeromgeving voor keuzedelen en nieuwe onderdelen.</p>' +
+          '<p>Beheeromgeving voor keuzedelen en nieuwe onderdelen.</p>' +
         '</div>' +
         '<div class="card-footer">' +
           '<span>Open Keuzedelen</span>' +
@@ -210,6 +256,51 @@ function renderProjectsGrid() {
   grid.innerHTML = html;
 }
 
+function renderClassChips() {
+  var wrap = document.getElementById('portal-class-chips');
+  if (!wrap) return;
+  if (!userClasses.length) {
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = userClasses.map(function(c) {
+    return '<span class="class-chip">' + esc(c) + '</span>';
+  }).join('');
+}
+
+function renderTeamSwitcher() {
+  var sel = document.getElementById('team-switcher');
+  if (!sel) return;
+  if (userTeams.length <= 1) {
+    sel.classList.add('hidden');
+    return;
+  }
+  sel.innerHTML = userTeams.map(function(t) {
+    return '<option value="' + esc(t.id) + '">' + esc(t.naam) + '</option>';
+  }).join('');
+  if (currentProfile.active_team_id) {
+    sel.value = currentProfile.active_team_id;
+  }
+  sel.classList.remove('hidden');
+}
+
+function getActiveTeamObj() {
+  if (!userTeams.length) return null;
+  var found = userTeams.find(function(t) { return t.id === currentProfile.active_team_id; });
+  return found || userTeams[0];
+}
+
+async function switchActiveTeam(teamId) {
+  if (!teamId || !sbClient || !currentUser) return;
+  currentProfile.active_team_id = teamId;
+  await sbClient
+    .from('profiles')
+    .update({ active_team_id: teamId })
+    .eq('id', currentUser.id);
+  applyUserRoleUI();
+  showToast('Actief team gewijzigd');
+}
+
 function applyUserRoleUI() {
   var isAdmin = currentProfile && currentProfile.role === 'super_admin';
   document.querySelectorAll('.admin-only').forEach(function(el) {
@@ -218,6 +309,8 @@ function applyUserRoleUI() {
   });
 
   renderProjectsGrid();
+  renderClassChips();
+  renderTeamSwitcher();
 
   var displayName = (currentProfile && currentProfile.full_name)
     ? currentProfile.full_name
@@ -228,27 +321,42 @@ function applyUserRoleUI() {
     heading.textContent = 'Welkom, ' + displayName;
   }
 
+  var activeTeam = getActiveTeamObj();
+  var teamLabel = activeTeam
+    ? (activeTeam.naam + (activeTeam.locatie ? ' • ' + activeTeam.locatie : ''))
+    : 'Nog geen team gekoppeld';
+
   var sub = document.getElementById('header-user-sub');
   if (sub) {
-    sub.textContent = isAdmin
-      ? displayName + ' • Super Admin • Noorderpoort Stadskanaal'
-      : displayName + ' • Docent • Noorderpoort Stadskanaal';
+    sub.textContent = (isAdmin ? displayName + ' • Super Admin • ' : displayName + ' • Docent • ') + teamLabel;
+  }
+
+  var teamSub = document.getElementById('welcome-team-sub');
+  if (teamSub) {
+    teamSub.textContent = activeTeam
+      ? ('Team: ' + activeTeam.naam + ' • Kies een platform om direct verder te werken')
+      : 'Kies een platform om direct verder te werken';
   }
 }
 
-async function loadProfileForUser(user) {
+async function loadProfileAndTeamsForUser(user) {
   currentUser = user;
   currentProfile = {
     full_name: (user && user.user_metadata && user.user_metadata.full_name) ? user.user_metadata.full_name : '',
-    role: 'docent'
+    role: 'docent',
+    approved: false,
+    active_team_id: null
   };
+  userTeams = [];
+  userClasses = [];
+  userTeachingDays = ['ma', 'wo', 'vr'];
 
   if (!sbClient || !user) return;
 
   try {
     var res = await sbClient
       .from('profiles')
-      .select('full_name, role, email')
+      .select('full_name, role, email, approved, active_team_id')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -260,8 +368,67 @@ async function loadProfileForUser(user) {
     if (res && res.data) {
       currentProfile.full_name = res.data.full_name || currentProfile.full_name;
       currentProfile.role = res.data.role || 'docent';
+      currentProfile.approved = Boolean(res.data.approved);
+      currentProfile.active_team_id = res.data.active_team_id || null;
+    }
+
+    var teamRes = await sbClient
+      .from('team_leden')
+      .select('team_id, rol, teams ( id, naam, locatie )')
+      .eq('user_id', user.id);
+
+    if (!teamRes.error && Array.isArray(teamRes.data)) {
+      userTeams = teamRes.data
+        .filter(function(r) { return r && r.teams; })
+        .map(function(r) {
+          return {
+            id: r.teams.id,
+            naam: r.teams.naam,
+            locatie: r.teams.locatie,
+            rol: r.rol
+          };
+        });
+      if (!currentProfile.active_team_id && userTeams.length > 0) {
+        currentProfile.active_team_id = userTeams[0].id;
+      }
+    }
+
+    var jpRes = await sbClient
+      .from('jaarplanner_instellingen')
+      .select('teaching_days, classes')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (!jpRes.error && jpRes.data) {
+      if (Array.isArray(jpRes.data.classes)) userClasses = jpRes.data.classes;
+      if (Array.isArray(jpRes.data.teaching_days) && jpRes.data.teaching_days.length) {
+        userTeachingDays = jpRes.data.teaching_days;
+      }
     }
   } catch (e) {}
+}
+
+async function completeLoginSession(user) {
+  await loadProfileAndTeamsForUser(user);
+
+  if (!currentProfile.approved) {
+    if (sbClient) await sbClient.auth.signOut();
+    currentUser = null;
+    showAuthMessage('Je account is aangemaakt, maar wacht nog op goedkeuring door een beheerder.', 'error');
+    document.getElementById('lock-screen').classList.remove('hidden');
+    return false;
+  }
+
+  loadConfig();
+  await loadPortalSettingsFromSupabase();
+  renderLinksAndTools();
+  applyUserRoleUI();
+  updateClock();
+  renderCalendar();
+  renderQuote();
+  await loadTodos();
+  document.getElementById('lock-screen').classList.add('hidden');
+  return true;
 }
 
 async function handleAuthSubmit(e) {
@@ -295,11 +462,8 @@ async function handleAuthSubmit(e) {
       }
 
       if (signUpRes.data && signUpRes.data.session && signUpRes.data.user) {
-        await loadProfileForUser(signUpRes.data.user);
-        applyUserRoleUI();
-        await loadTodos();
-        document.getElementById('lock-screen').classList.add('hidden');
-        showToast('Account aangemaakt');
+        var ok = await completeLoginSession(signUpRes.data.user);
+        if (ok) showToast('Account aangemaakt');
       } else {
         showAuthMessage('Account aangemaakt. Controleer je mail om je account te bevestigen en log daarna in.', 'success');
       }
@@ -315,11 +479,8 @@ async function handleAuthSubmit(e) {
       }
 
       if (loginRes.data && loginRes.data.user) {
-        await loadProfileForUser(loginRes.data.user);
-        applyUserRoleUI();
-        await loadTodos();
-        document.getElementById('lock-screen').classList.add('hidden');
-        showToast('Welkom terug');
+        var loggedIn = await completeLoginSession(loginRes.data.user);
+        if (loggedIn) showToast('Welkom terug');
       }
     }
   } finally {
@@ -332,7 +493,10 @@ async function logoutPortal() {
     await sbClient.auth.signOut();
   }
   currentUser = null;
-  currentProfile = { full_name: '', role: 'docent' };
+  currentProfile = { full_name: '', role: 'docent', approved: false, active_team_id: null };
+  userTeams = [];
+  userClasses = [];
+  userTeachingDays = ['ma', 'wo', 'vr'];
   applyUserRoleUI();
   document.getElementById('lock-screen').classList.remove('hidden');
 }
@@ -361,6 +525,12 @@ function pad2(n) {
   return n < 10 ? '0' + n : '' + n;
 }
 
+function isPortalTeachingDow(dow) {
+  var map = { 1: 'ma', 2: 'di', 3: 'wo', 4: 'do', 5: 'vr' };
+  var key = map[dow];
+  return Boolean(key && userTeachingDays.indexOf(key) !== -1);
+}
+
 function updateClock() {
   var now = new Date();
   var h = now.getHours();
@@ -377,7 +547,7 @@ function updateClock() {
   document.getElementById('clock-week').textContent = 'Week ' + wk;
 
   var dow = now.getDay();
-  var statusText = (dow === 1 || dow === 3 || dow === 5)
+  var statusText = isPortalTeachingDow(dow)
     ? 'Lesdag'
     : (dow === 0 || dow === 6 ? 'Weekend' : 'Werkdag');
 
@@ -394,8 +564,18 @@ function renderCalendar() {
   var m = calDate.getMonth();
   var today = new Date();
   var months = ['Januari', 'Februari', 'Maart', 'April', 'Mei', 'Juni', 'Juli', 'Augustus', 'September', 'Oktober', 'November', 'December'];
+  var dayKeys = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
+  var shortMap = { ma: 'Ma', di: 'Di', wo: 'Wo', do: 'Do', vr: 'Vr' };
 
   document.getElementById('cal-title').textContent = months[m] + ' ' + y;
+
+  var legendEl = document.getElementById('cal-teaching-legend');
+  if (legendEl) {
+    var activeLabels = Object.keys(shortMap)
+      .filter(function(k) { return userTeachingDays.indexOf(k) !== -1; })
+      .map(function(k) { return shortMap[k]; });
+    legendEl.textContent = activeLabels.length ? ('Lesdag (' + activeLabels.join('/') + ')') : 'Lesdag';
+  }
 
   var first = new Date(y, m, 1);
   var offset = first.getDay() - 1;
@@ -417,7 +597,7 @@ function renderCalendar() {
       var cell = new Date(y, m, dayNum);
       var inMonth = cell.getMonth() === m;
       var isToday = cell.toDateString() === today.toDateString();
-      var isTeaching = inMonth && (c === 0 || c === 2 || c === 4);
+      var isTeaching = inMonth && userTeachingDays.indexOf(dayKeys[c]) !== -1;
 
       var cls = 'cal-day';
       if (!inMonth) cls += ' other-month';
@@ -461,7 +641,7 @@ function startQuoteLoop() {
   quoteInterval = setInterval(function() { nextQuote(false); }, 15000);
 }
 
-function openSettings() {
+async function openSettings() {
   document.getElementById('inp-planning').value = config.planningUrl;
   document.getElementById('inp-skilltrack').value = config.skilltrackUrl;
   var keuzInp = document.getElementById('inp-keuzedelen');
@@ -469,10 +649,91 @@ function openSettings() {
   draftTools = JSON.parse(JSON.stringify(config.tools));
   renderDraftTools();
   document.getElementById('settings-modal').classList.remove('hidden');
+
+  if (currentProfile && currentProfile.role === 'super_admin') {
+    await loadAdminTeamsAndUsers();
+  }
 }
 
 function closeSettings() {
   document.getElementById('settings-modal').classList.add('hidden');
+}
+
+async function loadAdminTeamsAndUsers() {
+  if (!sbClient) return;
+  var teamsEl = document.getElementById('admin-teams-list');
+  var usersEl = document.getElementById('admin-users-list');
+  if (!teamsEl || !usersEl) return;
+
+  var tRes = await sbClient.from('teams').select('id, naam, locatie').order('naam');
+  var pRes = await sbClient.from('profiles').select('id, email, full_name, role, approved').order('created_at', { ascending: false });
+  var mRes = await sbClient.from('team_leden').select('team_id, user_id');
+
+  var teams = (!tRes.error && Array.isArray(tRes.data)) ? tRes.data : [];
+  var profiles = (!pRes.error && Array.isArray(pRes.data)) ? pRes.data : [];
+  var members = (!mRes.error && Array.isArray(mRes.data)) ? mRes.data : [];
+
+  teamsEl.textContent = teams.length
+    ? ('Teams: ' + teams.map(function(t) { return t.naam; }).join(', '))
+    : 'Nog geen teams.';
+
+  usersEl.innerHTML = profiles.map(function(p) {
+    var userTeamIds = members.filter(function(m) { return m.user_id === p.id; }).map(function(m) { return m.team_id; });
+    var currentTeam = userTeamIds[0] || '';
+    var teamOpts = '<option value="">Geen team</option>' + teams.map(function(t) {
+      return '<option value="' + esc(t.id) + '"' + (t.id === currentTeam ? ' selected' : '') + '>' + esc(t.naam) + '</option>';
+    }).join('');
+    var statusBtn = p.approved
+      ? '<button type="button" class="cal-btn" onclick="toggleUserApproval(\'' + esc(p.id) + '\', false)">Goedgekeurd</button>'
+      : '<button type="button" class="btn-save" style="padding:0.25rem 0.55rem; font-size:0.74rem;" onclick="toggleUserApproval(\'' + esc(p.id) + '\', true)">Goedkeuren</button>';
+
+    return '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.4rem; padding:0.45rem 0.6rem; border:1px solid var(--border-color); border-radius:8px; font-size:0.78rem;">' +
+      '<div><strong>' + esc(p.full_name || p.email || 'Onbekend') + '</strong> <span style="color:var(--text-muted);">(' + esc(p.email || '') + ')</span></div>' +
+      '<div style="display:flex; align-items:center; gap:0.35rem;">' +
+        '<select onchange="assignUserToTeam(\'' + esc(p.id) + '\', this.value)" style="font-size:0.74rem; padding:0.25rem 0.4rem; border-radius:6px; border:1px solid var(--border-color);">' + teamOpts + '</select>' +
+        statusBtn +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function createTeamFromSettings() {
+  var inp = document.getElementById('new-team-name');
+  var naam = (inp.value || '').trim();
+  if (!naam || !sbClient) return;
+  var id = naam.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (!id) return;
+
+  var res = await sbClient.from('teams').insert({ id: id, naam: naam, locatie: 'Stadskanaal' });
+  if (res.error) {
+    showToast('Team aanmaken mislukt');
+    return;
+  }
+  inp.value = '';
+  showToast('Team aangemaakt');
+  await loadAdminTeamsAndUsers();
+}
+
+async function toggleUserApproval(userId, approved) {
+  if (!sbClient || !userId) return;
+  var res = await sbClient.from('profiles').update({ approved: approved }).eq('id', userId);
+  if (res.error) {
+    showToast('Status wijzigen mislukt');
+    return;
+  }
+  showToast(approved ? 'Docent goedgekeurd' : 'Toegang ingetrokken');
+  await loadAdminTeamsAndUsers();
+}
+
+async function assignUserToTeam(userId, teamId) {
+  if (!sbClient || !userId) return;
+  await sbClient.from('team_leden').delete().eq('user_id', userId);
+  if (teamId) {
+    await sbClient.from('team_leden').insert({ team_id: teamId, user_id: userId, rol: 'docent' });
+    await sbClient.from('profiles').update({ active_team_id: teamId }).eq('id', userId);
+  }
+  showToast('Teamkoppeling bijgewerkt');
+  await loadAdminTeamsAndUsers();
 }
 
 function renderDraftTools() {
@@ -502,7 +763,7 @@ function addToolFromSettings() {
   renderDraftTools();
 }
 
-function addQuoteFromSettings() {
+async function addQuoteFromSettings() {
   var qText = document.getElementById('new-quote-inp').value.trim();
   if (!qText) return;
   var authorName = (currentProfile && currentProfile.full_name) ? currentProfile.full_name : 'Docent';
@@ -510,10 +771,11 @@ function addQuoteFromSettings() {
   document.getElementById('new-quote-inp').value = '';
   quoteIndex = 0;
   renderQuote();
+  await savePortalSettingsToSupabase();
   showToast('Spreuk toegevoegd');
 }
 
-function saveSettings() {
+async function saveSettings() {
   config.planningUrl = document.getElementById('inp-planning').value.trim() || 'jaarplanner.html';
   config.skilltrackUrl = document.getElementById('inp-skilltrack').value.trim() || 'https://rejo-edu.github.io/skilltrack/';
   var keuzInp = document.getElementById('inp-keuzedelen');
@@ -522,7 +784,7 @@ function saveSettings() {
   }
   config.tools = draftTools.filter(function(t) { return t.name && t.url; });
 
-  writeStore(STORAGE_KEY, JSON.stringify(config));
+  await savePortalSettingsToSupabase();
   renderLinksAndTools();
   closeSettings();
   showToast('Instellingen opgeslagen');
@@ -678,10 +940,7 @@ async function initPortal() {
     var sessionRes = await sbClient.auth.getSession();
     var session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
     if (session && session.user) {
-      await loadProfileForUser(session.user);
-      applyUserRoleUI();
-      await loadTodos();
-      document.getElementById('lock-screen').classList.add('hidden');
+      await completeLoginSession(session.user);
     } else {
       applyUserRoleUI();
       document.getElementById('lock-screen').classList.remove('hidden');

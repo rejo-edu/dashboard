@@ -36,7 +36,7 @@
       </div>
 
       <h1>Edunovo Portaal</h1>
-      <p class="subtitle">Ondernemer Handel &amp; Retail • Log in of maak een account aan</p>
+      <p class="subtitle">Centraal docentenportaal • Log in of maak een account aan</p>
 
       <div class="auth-tabs">
         <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Inloggen</button>
@@ -95,11 +95,12 @@
               <span>Laden...</span>
             </span>
           </div>
-          <div class="brand-sub" id="header-user-sub">Docentenportaal • Noorderpoort Stadskanaal</div>
+          <div class="brand-sub" id="header-user-sub">Docentenportaal • Laden...</div>
         </div>
       </div>
 
       <div class="header-actions">
+        <select id="team-switcher" class="btn-header hidden" onchange="switchActiveTeam(this.value)" title="Actief team wisselen" style="background:rgba(255,255,255,0.12); color:#FFFFFF;"></select>
         <button type="button" class="btn-header" onclick="nextQuote(true)" title="Nieuwe onderwijsspreuk tonen">
           <span>Spreuk wisselen</span>
         </button>
@@ -124,16 +125,9 @@
         <div class="section-header">
           <div>
             <h2 id="welcome-heading">Mijn Onderwijsomgevingen</h2>
-            <p>Kies een platform om direct verder te werken</p>
+            <p id="welcome-team-sub">Kies een platform om direct verder te werken</p>
           </div>
-          <div class="class-chips">
-            <span class="class-chip">O6OH4</span>
-            <span class="class-chip">O5OH4</span>
-            <span class="class-chip">O4OH4</span>
-            <span class="class-chip">O6VSO</span>
-            <span class="class-chip">B6OH4</span>
-            <span class="class-chip">B6VSO</span>
-          </div>
+          <div id="portal-class-chips" class="class-chips"></div>
         </div>
 
         <!-- HOOFDPROJECTEN (WORDEN OP BASIS VAN ROL GETOOND) -->
@@ -161,7 +155,7 @@
           </div>
 
           <form class="todo-form" onsubmit="addTodo(event)">
-            <input type="text" id="todo-input" class="todo-input" placeholder="Nieuwe taak typen (bijv. Opdracht O6OH4 klaarzetten)..." autocomplete="off">
+            <input type="text" id="todo-input" class="todo-input" placeholder="Nieuwe taak typen (bijv. Opdracht klaarzetten)..." autocomplete="off">
             <button type="submit" class="todo-add-btn">+ Toevoegen</button>
           </form>
 
@@ -240,7 +234,7 @@
             </div>
             <div class="legend-item">
               <span style="width:10px;height:10px;border-radius:3px;background:var(--edunovo-teal-soft);border:1px solid var(--edunovo-teal);display:inline-block;"></span>
-              <span>Lesdag (Ma/Wo/Vr)</span>
+              <span id="cal-teaching-legend">Mijn lesdag</span>
             </div>
           </div>
         </div>
@@ -268,7 +262,7 @@
 
   <footer>
     <div class="footer-inner">
-      <span><strong>Edunovo</strong> • Docentenportaal Ondernemer Handel &amp; Retail</span>
+      <span><strong>Edunovo</strong> • Centraal Docentenportaal</span>
       <span>GitHub Pages &amp; Supabase</span>
     </div>
   </footer>
@@ -312,6 +306,16 @@
             <input type="text" id="new-quote-inp" placeholder="Typ een korte praktijksituatie of spreuk..." style="flex:1;">
             <button type="button" class="cal-btn" onclick="addQuoteFromSettings()">+ Toevoegen</button>
           </div>
+        </div>
+
+        <div class="field-group admin-only hidden" id="admin-team-section" style="border-top:1px solid var(--border-color); padding-top:0.85rem;">
+          <label>Teams &amp; Docenttoegang (Super Admin)</label>
+          <div id="admin-teams-list" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;"></div>
+          <div class="tool-edit-row">
+            <input type="text" id="new-team-name" placeholder="Nieuw team (bijv. Retail Stadskanaal)" style="flex:1;">
+            <button type="button" class="cal-btn" onclick="createTeamFromSettings()">+ Team aanmaken</button>
+          </div>
+          <div id="admin-users-list" style="margin-top:0.6rem; display:flex; flex-direction:column; gap:0.4rem;"></div>
         </div>
       </div>
       <div class="modal-foot">
