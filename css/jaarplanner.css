@@ -2,22 +2,22 @@
    1. HUISSTIJL & VARIABELEN (NOORDERPOORT & EDUNOVO)
    ========================================================= */
 :root {
-  --np-yellow: #FFD100;
-  --np-yellow-hover: #E6BC00;
-  --np-yellow-soft: #FFFBEB;
-  --np-black: #111827;
-  --np-dark: #1F2937;
-  --edunovo-green: #8CC63F;
-  --edunovo-teal: #2BB6A8;
-  --bg-page: #F3F4F6;
-  --bg-card: #FFFFFF;
-  --text-main: #111827;
-  --text-muted: #6B7280;
-  --border-color: #E5E7EB;
+  --np-yellow: var(--color-primary-accent);
+  --np-yellow-hover: #3243D1;
+  --np-yellow-soft: var(--color-accent-soft);
+  --np-black: var(--color-primary-dark);
+  --np-dark: #0A2156;
+  --edunovo-green: var(--color-primary-accent);
+  --edunovo-teal: var(--color-primary-accent);
+  --bg-page: var(--color-bg-page);
+  --bg-card: var(--color-bg-card);
+  --text-main: var(--color-text-main);
+  --text-muted: var(--color-text-muted);
+  --border-color: var(--color-border);
   --radius-lg: 16px;
   --radius-md: 10px;
-  --shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.05);
-  --shadow-md: 0 10px 25px rgba(17, 24, 39, 0.12);
+  --shadow-sm: 0 2px 6px rgba(4, 21, 59, 0.05);
+  --shadow-md: 0 10px 25px rgba(4, 21, 59, 0.12);
   --topbar-height: 74px;
 }
 
@@ -28,13 +28,17 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-body);
   background-color: var(--bg-page);
   color: var(--text-main);
   line-height: 1.45;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
 }
 
 .hidden {
@@ -77,19 +81,19 @@ body {
   align-items: center;
   gap: 0.45rem;
   background: var(--np-yellow);
-  color: var(--np-black);
+  color: #FFFFFF;
   text-decoration: none;
   font-weight: 800;
   font-size: 0.82rem;
   padding: 0.52rem 0.9rem;
   border-radius: var(--radius-md);
-  box-shadow: 0 2px 8px rgba(255, 209, 0, 0.28);
+  box-shadow: 0 2px 8px rgba(66, 84, 232, 0.28);
   transition: transform 0.12s ease, background 0.15s ease;
 }
 
 .btn-back-portal:hover {
   background: var(--np-yellow-hover);
-  color: var(--np-black);
+  color: #FFFFFF;
   transform: translateY(-1px);
 }
 
@@ -109,9 +113,9 @@ body {
 }
 
 .badge-location {
-  background: rgba(255, 209, 0, 0.16);
-  color: var(--np-yellow);
-  border: 1px solid rgba(255, 209, 0, 0.4);
+  background: rgba(66, 84, 232, 0.24);
+  color: #EEF1FD;
+  border: 1px solid rgba(238, 241, 253, 0.35);
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.15rem 0.55rem;
@@ -156,7 +160,7 @@ body {
 }
 
 .stat-val.yellow {
-  color: var(--np-yellow);
+  color: #A5B4FC;
 }
 
 .btn-current-week {
@@ -246,7 +250,7 @@ body {
 
 .view-btn.active {
   background: var(--np-black);
-  color: var(--np-yellow);
+  color: #FFFFFF;
 }
 
 .search-controls {
@@ -293,7 +297,7 @@ body {
 
 .filter-count-badge {
   background: var(--np-black);
-  color: var(--np-yellow);
+  color: #FFFFFF;
   font-size: 0.68rem;
   font-weight: 900;
   padding: 0.08rem 0.42rem;
@@ -351,7 +355,7 @@ body {
 
 .filter-chip.active-class {
   background: var(--np-black);
-  color: var(--np-yellow);
+  color: #FFFFFF;
   border-color: var(--np-black);
 }
 
@@ -381,7 +385,7 @@ body {
 
 .period-tag {
   background: var(--np-black);
-  color: var(--np-yellow);
+  color: #FFFFFF;
   font-weight: 900;
   font-size: 0.78rem;
   padding: 0.25rem 0.6rem;
@@ -451,7 +455,7 @@ body {
 
 .leswk-num {
   background: var(--np-yellow);
-  color: var(--np-black);
+  color: #FFFFFF;
   font-size: 0.75rem;
   font-weight: 800;
   padding: 0.22rem 0.55rem;
@@ -772,7 +776,7 @@ body {
 
 .icon-btn:hover {
   background: var(--np-yellow);
-  color: var(--np-black);
+  color: #FFFFFF;
 }
 
 .badges-wrap {
@@ -945,7 +949,7 @@ body {
 
 .type-option input:checked + span {
   background: var(--np-black);
-  color: var(--np-yellow);
+  color: #FFFFFF;
   border-color: var(--np-black);
 }
 
@@ -998,7 +1002,7 @@ body {
 
 .cls-check-label input:checked + span {
   background: var(--np-black);
-  color: var(--np-yellow);
+  color: #FFFFFF;
   border-color: var(--np-black);
 }
 
@@ -1013,7 +1017,7 @@ body {
 
 .btn-save {
   background: var(--np-yellow);
-  color: var(--np-black);
+  color: #FFFFFF;
   border: none;
   border-radius: 9px;
   padding: 0.55rem 1.15rem;

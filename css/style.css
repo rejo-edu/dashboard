@@ -2,23 +2,23 @@
    1. EDUNOVO HUISSTIJL & VARIABELEN
    ========================================================= */
 :root {
-  --edunovo-green: #8CC63F;
-  --edunovo-green-dark: #73A82F;
-  --edunovo-green-soft: #F2F9E8;
-  --edunovo-teal: #2BB6A8;
-  --edunovo-teal-dark: #1F9387;
-  --edunovo-teal-soft: #E8F8F6;
-  --edunovo-navy: #1B2A4A;
-  --edunovo-navy-deep: #111C33;
+  --edunovo-green: var(--color-primary-accent);
+  --edunovo-green-dark: #3243D1;
+  --edunovo-green-soft: var(--color-accent-soft);
+  --edunovo-teal: var(--color-primary-accent);
+  --edunovo-teal-dark: #2C3BB8;
+  --edunovo-teal-soft: var(--color-accent-soft);
+  --edunovo-navy: var(--color-primary-dark);
+  --edunovo-navy-deep: #020C24;
   --edunovo-amber: #F59E0B;
   --edunovo-amber-soft: #FEF3C7;
-  --bg-main: #F4F7F6;
-  --bg-card: #FFFFFF;
-  --text-main: #1B2A4A;
-  --text-muted: #5A6B82;
-  --border-color: #E2E8F0;
-  --shadow-sm: 0 2px 8px rgba(27, 42, 74, 0.05);
-  --shadow-md: 0 10px 25px rgba(27, 42, 74, 0.09);
+  --bg-main: var(--color-bg-page);
+  --bg-card: var(--color-bg-card);
+  --text-main: var(--color-text-main);
+  --text-muted: var(--color-text-muted);
+  --border-color: var(--color-border);
+  --shadow-sm: 0 2px 8px rgba(4, 21, 59, 0.05);
+  --shadow-md: 0 10px 25px rgba(4, 21, 59, 0.09);
   --radius-lg: 18px;
   --radius-md: 12px;
 }
@@ -30,13 +30,17 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-body);
   background-color: var(--bg-main);
   color: var(--text-main);
   line-height: 1.5;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
 }
 
 /* =========================================================
@@ -129,7 +133,7 @@ body {
 .btn-primary {
   width: 100%;
   background: var(--edunovo-green);
-  color: var(--edunovo-navy);
+  color: #FFFFFF;
   border: none;
   border-radius: 14px;
   padding: 0.9rem 1.25rem;
@@ -140,7 +144,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  box-shadow: 0 4px 12px rgba(140, 198, 63, 0.35);
+  box-shadow: 0 4px 12px rgba(66, 84, 232, 0.28);
   transition: background 0.15s ease, transform 0.1s ease;
 }
 
@@ -275,9 +279,9 @@ body {
 }
 
 .status-pill {
-  background: rgba(43, 182, 168, 0.18);
-  border: 1px solid rgba(43, 182, 168, 0.45);
-  color: #A7F3D0;
+  background: rgba(66, 84, 232, 0.24);
+  border: 1px solid rgba(238, 241, 253, 0.35);
+  color: #EEF1FD;
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.35rem 0.8rem;
@@ -599,7 +603,7 @@ body {
 
 .todo-add-btn {
   background: var(--edunovo-green);
-  color: var(--edunovo-navy);
+  color: #FFFFFF;
   border: none;
   border-radius: var(--radius-md);
   padding: 0.68rem 1.05rem;
@@ -728,7 +732,7 @@ body {
 
 .week-badge {
   background: var(--edunovo-navy);
-  color: var(--edunovo-green);
+  color: #FFFFFF;
   font-size: 0.74rem;
   font-weight: 800;
   padding: 0.22rem 0.65rem;
@@ -850,9 +854,9 @@ body {
 
 .cal-day.today {
   background: var(--edunovo-green) !important;
-  color: var(--edunovo-navy) !important;
+  color: #FFFFFF !important;
   font-weight: 800;
-  box-shadow: 0 2px 6px rgba(140, 198, 63, 0.4);
+  box-shadow: 0 2px 6px rgba(66, 84, 232, 0.35);
 }
 
 .cal-legend {
@@ -1022,7 +1026,7 @@ body {
 .btn-save {
   background: var(--edunovo-green);
   border: none;
-  color: var(--edunovo-navy);
+  color: #FFFFFF;
   border-radius: 10px;
   padding: 0.55rem 1.15rem;
   font-size: 0.84rem;
