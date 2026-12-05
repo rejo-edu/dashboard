@@ -272,6 +272,7 @@ var supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anon
 var sbClient = null;
 var currentUser = null;
 var currentUserDisplayName = 'Docent';
+var currentSchoolName = 'Noorderpoort';
 var setupDraft = { teaching_days: [], subjects: [], classes: [], timetable: [] };
 
 function isNoteItem(item) {
@@ -288,12 +289,18 @@ function isReneAccount() {
 
 function updateHeaderDocentInfo() {
   var el = document.getElementById('header-docent-info');
-  if (!el) return;
-  var dayLabels = ALL_DAYS
-    .filter(function(d) { return teachingDays.indexOf(d.key) !== -1; })
-    .map(function(d) { return d.short; });
-  var daysText = dayLabels.length ? ('Lesdagen ' + dayLabels.join(' / ')) : 'Geen lesdagen gekozen';
-  el.textContent = currentUserDisplayName + ' • ' + daysText;
+  if (el) {
+    var dayLabels = ALL_DAYS
+      .filter(function(d) { return teachingDays.indexOf(d.key) !== -1; })
+      .map(function(d) { return d.short; });
+    var daysText = dayLabels.length ? ('Lesdagen ' + dayLabels.join(' / ')) : 'Geen lesdagen gekozen';
+    el.textContent = currentUserDisplayName + ' • ' + daysText;
+  }
+
+  var badgeEl = document.getElementById('header-school-badge');
+  if (badgeEl) {
+    badgeEl.textContent = (currentSchoolName || 'Edunovo') + (currentSchoolName ? ' • Edunovo' : '');
+  }
 }
 
 function syncLessonFormOptions() {
@@ -417,22 +424,34 @@ async function resolveSupabaseSession() {
 async function loadUserProfileName() {
   if (!currentUser) {
     currentUserDisplayName = 'Docent';
+    currentSchoolName = 'Noorderpoort';
     return;
   }
   var fallbackName = (currentUser.user_metadata && currentUser.user_metadata.full_name)
     ? currentUser.user_metadata.full_name
     : (currentUser.email ? currentUser.email.split('@')[0] : 'Docent');
   currentUserDisplayName = fallbackName;
+  currentSchoolName = 'Noorderpoort';
 
   if (!sbClient) return;
   try {
     var res = await sbClient
       .from('profiles')
-      .select('full_name')
+      .select('full_name, active_team_id')
       .eq('id', currentUser.id)
       .maybeSingle();
-    if (!res.error && res.data && res.data.full_name) {
-      currentUserDisplayName = res.data.full_name;
+    if (!res.error && res.data) {
+      if (res.data.full_name) currentUserDisplayName = res.data.full_name;
+      if (res.data.active_team_id) {
+        var teamRes = await sbClient
+          .from('teams')
+          .select('school_naam')
+          .eq('id', res.data.active_team_id)
+          .maybeSingle();
+        if (!teamRes.error && teamRes.data && teamRes.data.school_naam) {
+          currentSchoolName = teamRes.data.school_naam;
+        }
+      }
     }
   } catch (err) {}
 }

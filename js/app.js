@@ -323,7 +323,7 @@ function applyUserRoleUI() {
 
   var activeTeam = getActiveTeamObj();
   var teamLabel = activeTeam
-    ? (activeTeam.naam + (activeTeam.locatie ? ' • ' + activeTeam.locatie : ''))
+    ? ((activeTeam.school_naam ? activeTeam.school_naam + ' • ' : '') + activeTeam.naam)
     : 'Nog geen team gekoppeld';
 
   var sub = document.getElementById('header-user-sub');
@@ -374,7 +374,7 @@ async function loadProfileAndTeamsForUser(user) {
 
     var teamRes = await sbClient
       .from('team_leden')
-      .select('team_id, rol, teams ( id, naam, locatie )')
+      .select('team_id, rol, teams ( id, naam, school_naam, locatie )')
       .eq('user_id', user.id);
 
     if (!teamRes.error && Array.isArray(teamRes.data)) {
@@ -384,6 +384,7 @@ async function loadProfileAndTeamsForUser(user) {
           return {
             id: r.teams.id,
             naam: r.teams.naam,
+            school_naam: r.teams.school_naam,
             locatie: r.teams.locatie,
             rol: r.rol
           };
@@ -665,7 +666,7 @@ async function loadAdminTeamsAndUsers() {
   var usersEl = document.getElementById('admin-users-list');
   if (!teamsEl || !usersEl) return;
 
-  var tRes = await sbClient.from('teams').select('id, naam, locatie').order('naam');
+  var tRes = await sbClient.from('teams').select('id, naam, school_naam, locatie').order('naam');
   var pRes = await sbClient.from('profiles').select('id, email, full_name, role, approved').order('created_at', { ascending: false });
   var mRes = await sbClient.from('team_leden').select('team_id, user_id');
 
@@ -674,7 +675,7 @@ async function loadAdminTeamsAndUsers() {
   var members = (!mRes.error && Array.isArray(mRes.data)) ? mRes.data : [];
 
   teamsEl.textContent = teams.length
-    ? ('Teams: ' + teams.map(function(t) { return t.naam; }).join(', '))
+    ? ('Teams: ' + teams.map(function(t) { return (t.school_naam ? t.school_naam + ' - ' : '') + t.naam; }).join(', '))
     : 'Nog geen teams.';
 
   usersEl.innerHTML = profiles.map(function(p) {
@@ -699,17 +700,20 @@ async function loadAdminTeamsAndUsers() {
 
 async function createTeamFromSettings() {
   var inp = document.getElementById('new-team-name');
+  var schoolInp = document.getElementById('new-team-school');
   var naam = (inp.value || '').trim();
+  var schoolNaam = (schoolInp && schoolInp.value ? schoolInp.value : '').trim() || 'Noorderpoort';
   if (!naam || !sbClient) return;
-  var id = naam.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  var id = (schoolNaam + '-' + naam).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (!id) return;
 
-  var res = await sbClient.from('teams').insert({ id: id, naam: naam, locatie: 'Stadskanaal' });
+  var res = await sbClient.from('teams').insert({ id: id, naam: naam, school_naam: schoolNaam, locatie: '' });
   if (res.error) {
     showToast('Team aanmaken mislukt');
     return;
   }
   inp.value = '';
+  if (schoolInp) schoolInp.value = '';
   showToast('Team aangemaakt');
   await loadAdminTeamsAndUsers();
 }
