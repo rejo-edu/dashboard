@@ -1084,3 +1084,138 @@ footer {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* =========================================================
+   8. INSTELLINGEN & STANDAARD WEEKROOSTER INVULHULP
+   ========================================================= */
+.modal-box.modal-wide {
+  max-width: 720px;
+}
+
+.setup-section {
+  background: #F9FAFB;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.setup-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.setup-section-head h4 {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--np-black);
+}
+
+.setup-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.setup-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.setup-inline-form input[type="text"],
+.setup-inline-form select {
+  border: 1.5px solid #D1D5DB;
+  border-radius: 8px;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.8rem;
+  background: #FFFFFF;
+}
+
+.setup-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.setup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  padding: 0.28rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.setup-chip-remove {
+  background: none;
+  border: none;
+  color: #9CA3AF;
+  font-weight: 900;
+  cursor: pointer;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+.setup-chip-remove:hover {
+  color: #DC2626;
+}
+
+.timetable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.timetable-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 9px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+.timetable-row-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.welcome-setup-banner {
+  background: var(--np-yellow-soft);
+  border: 2px solid var(--np-yellow);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.welcome-setup-banner h3 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--np-black);
+  margin-bottom: 0.15rem;
+}
+
+.welcome-setup-banner p {
+  font-size: 0.8rem;
+  color: #4B5563;
+}

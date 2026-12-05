@@ -1,27 +1,23 @@
 // =========================================================
-// 1. VAKKEN, KLASSEN & ROOSTER
+// 1. STANDAARD PRESETS & DYNAMISCHE DOCENTINSTELLINGEN
 // =========================================================
-var SUBJECTS = [
-  { id: 'ALL', label: 'Alle vakken', color: '#111827', bg: '#F3F4F6', text: '#111827' },
+var ALL_SUBJECT_ALL = { id: 'ALL', label: 'Alle vakken', color: '#111827', bg: '#F3F4F6', text: '#111827' };
+var DEFAULT_GENERAL_SUBJECT = { id: 'Algemeen', label: 'Algemeen', color: '#4B5563', bg: '#E5E7EB', text: '#1F2937' };
+
+var RENE_EMAIL = 'r.dejonge@noorderpoort.nl';
+
+var RENE_SUBJECTS = [
   { id: 'Ondernemerstheorie', label: 'Ondernemerstheorie', color: '#2563EB', bg: '#DBEAFE', text: '#1E3A8A' },
   { id: 'Ondernemersvaardigheden', label: 'Ondernemersvaardigheden', color: '#059669', bg: '#D1FAE5', text: '#064E3B' },
   { id: 'Businessmodel', label: 'Businessmodel', color: '#7C3AED', bg: '#EDE9FE', text: '#4C1D95' },
   { id: 'Keuzedeel', label: 'Keuzedeel', color: '#EA580C', bg: '#FFEDD5', text: '#7C2D12' },
   { id: 'Project', label: 'Project', color: '#D97706', bg: '#FEF3C7', text: '#78350F' },
-  { id: 'Algemeen', label: 'Algemeen', color: '#4B5563', bg: '#E5E7EB', text: '#1F2937' }
+  DEFAULT_GENERAL_SUBJECT
 ];
 
-var CLASSES = ['O6OH4', 'O5OH4', 'O4OH4', 'O6VSO', 'B6OH4', 'B6VSO'];
+var RENE_CLASSES = ['O6OH4', 'O5OH4', 'O4OH4', 'O6VSO', 'B6OH4', 'B6VSO'];
 
-var WORKDAYS = [
-  { key: 'ma', label: 'Maandag', teaching: true },
-  { key: 'di', label: 'Dinsdag', teaching: false },
-  { key: 'wo', label: 'Woensdag', teaching: true },
-  { key: 'do', label: 'Donderdag', teaching: false },
-  { key: 'vr', label: 'Vrijdag', teaching: true }
-];
-
-var TIMETABLE = [
+var RENE_TIMETABLE = [
   { slotId: 'ma-1', day: 'ma', time: '12:40 - 13:30', hours: 1, subject: 'Ondernemerstheorie', classes: ['B6OH4', 'B6VSO'] },
   { slotId: 'ma-2', day: 'ma', time: '13:30 - 14:20', hours: 1, subject: 'Ondernemersvaardigheden', classes: ['B6OH4', 'B6VSO'] },
   { slotId: 'wo-1', day: 'wo', time: '09:20 - 11:20', hours: 2, subject: 'Businessmodel', classes: ['O4OH4', 'O5OH4', 'O6VSO'], defaultNote: 'Dubbel uur' },
@@ -34,6 +30,22 @@ var TIMETABLE = [
   { slotId: 'vr-3', day: 'vr', time: '12:40 - 13:30', hours: 1, subject: 'Ondernemerstheorie', classes: ['O5OH4', 'O6VSO'] },
   { slotId: 'vr-4', day: 'vr', time: '13:30 - 14:20', hours: 1, subject: 'Ondernemersvaardigheden', classes: ['O6OH4'] }
 ];
+
+var ALL_DAYS = [
+  { key: 'ma', label: 'Maandag', short: 'Ma' },
+  { key: 'di', label: 'Dinsdag', short: 'Di' },
+  { key: 'wo', label: 'Woensdag', short: 'Wo' },
+  { key: 'do', label: 'Donderdag', short: 'Do' },
+  { key: 'vr', label: 'Vrijdag', short: 'Vr' }
+];
+
+// Actieve gegevens voor de ingelogde docent
+var teachingDays = ['ma', 'wo', 'vr'];
+var userSubjects = [DEFAULT_GENERAL_SUBJECT];
+var SUBJECTS = [ALL_SUBJECT_ALL, DEFAULT_GENERAL_SUBJECT];
+var CLASSES = [];
+var TIMETABLE = [];
+var WORKDAYS = buildWorkdays(teachingDays);
 
 var PROJECT_TOPICS = {
   36: { title: 'Introductie Projecten (samen met Retail)', note: 'Kennismaking O6OH4, O6RM4 en O6RS3.', status: 'prepared' },
@@ -68,6 +80,48 @@ var PROJECT_TOPICS = {
   27: { title: 'Inhaalweek en afronding', note: 'Openstaande projectopdrachten afronden.', status: 'prepared' },
   28: { title: 'Inhaalweek en jaarafsluiting', note: 'Laatste beoordelingen voor de zomer.', status: 'prepared' }
 };
+
+function buildWorkdays(daysArr) {
+  var activeSet = Array.isArray(daysArr) && daysArr.length ? daysArr : ['ma', 'wo', 'vr'];
+  return ALL_DAYS.map(function(d) {
+    return {
+      key: d.key,
+      label: d.label,
+      short: d.short,
+      teaching: activeSet.indexOf(d.key) !== -1
+    };
+  });
+}
+
+function applyPlannerSettings(cfg) {
+  teachingDays = Array.isArray(cfg.teaching_days) && cfg.teaching_days.length
+    ? cfg.teaching_days.slice()
+    : ['ma', 'wo', 'vr'];
+
+  var subs = Array.isArray(cfg.subjects) && cfg.subjects.length
+    ? cfg.subjects.slice()
+    : [DEFAULT_GENERAL_SUBJECT];
+
+  if (!subs.some(function(s) { return s.id === 'Algemeen'; })) {
+    subs.push(DEFAULT_GENERAL_SUBJECT);
+  }
+  userSubjects = subs;
+  SUBJECTS = [ALL_SUBJECT_ALL].concat(userSubjects);
+
+  CLASSES = Array.isArray(cfg.classes) ? cfg.classes.slice() : [];
+  TIMETABLE = Array.isArray(cfg.timetable) ? cfg.timetable.slice() : [];
+  WORKDAYS = buildWorkdays(teachingDays);
+
+  if (activeSubject !== 'ALL' && !userSubjects.some(function(s) { return s.id === activeSubject; })) {
+    activeSubject = 'ALL';
+  }
+  if (activeClass !== 'ALL' && CLASSES.indexOf(activeClass) === -1) {
+    activeClass = 'ALL';
+  }
+
+  syncLessonFormOptions();
+  updateHeaderDocentInfo();
+}
 
 // =========================================================
 // 2. KALENDER GENEREREN (2026-2027 REGIO NOORD)
@@ -171,7 +225,7 @@ function buildSchoolWeeks() {
 var SCHOOL_WEEKS = buildSchoolWeeks();
 
 // =========================================================
-// 3. HUIDIGE WEEK DETECTEREN & VASTE SUPABASE OPSLAG
+// 3. HUIDIGE WEEK DETECTEREN & SUPABASE OPSLAG
 // =========================================================
 function findCurrentWeekIndex() {
   var now = new Date();
@@ -202,8 +256,11 @@ var DEFAULT_SUPABASE = {
 
 var CURRENT_WEEK_INDEX = findCurrentWeekIndex();
 var STORAGE_KEY = 'np_jaarplanner_26_27_v3';
+var SETTINGS_STORAGE_KEY = 'np_jaarplanner_settings_v1';
 var SUPABASE_CONFIG_KEY = 'np_jaarplanner_supabase_cfg_v2';
 var SUPABASE_TABLE = 'jaarplanning';
+var SETTINGS_TABLE = 'jaarplanner_instellingen';
+
 var memFallback = null;
 var lessons = [];
 var activeSubject = 'ALL';
@@ -214,13 +271,53 @@ var filtersCollapsed = false;
 var supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
 var sbClient = null;
 var currentUser = null;
+var currentUserDisplayName = 'Docent';
+var setupDraft = { teaching_days: [], subjects: [], classes: [], timetable: [] };
 
 function isNoteItem(item) {
   return Boolean(item && item.itemType === 'note');
 }
 
 function isTeachingDay(dayKey) {
-  return dayKey === 'ma' || dayKey === 'wo' || dayKey === 'vr';
+  return teachingDays.indexOf(dayKey) !== -1;
+}
+
+function isReneAccount() {
+  return Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === RENE_EMAIL);
+}
+
+function updateHeaderDocentInfo() {
+  var el = document.getElementById('header-docent-info');
+  if (!el) return;
+  var dayLabels = ALL_DAYS
+    .filter(function(d) { return teachingDays.indexOf(d.key) !== -1; })
+    .map(function(d) { return d.short; });
+  var daysText = dayLabels.length ? ('Lesdagen ' + dayLabels.join(' / ')) : 'Geen lesdagen gekozen';
+  el.textContent = currentUserDisplayName + ' • ' + daysText;
+}
+
+function syncLessonFormOptions() {
+  var subjSel = document.getElementById('form-subject');
+  if (subjSel) {
+    var prevSub = subjSel.value;
+    subjSel.innerHTML = userSubjects.map(function(s) {
+      return '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>';
+    }).join('');
+    if (prevSub && userSubjects.some(function(s) { return s.id === prevSub; })) {
+      subjSel.value = prevSub;
+    }
+  }
+
+  var clsWrap = document.getElementById('form-classes');
+  if (clsWrap) {
+    if (CLASSES.length === 0) {
+      clsWrap.innerHTML = '<span class="setup-hint">Nog geen klassen ingesteld. Voeg klassen toe via Rooster &amp; Instellingen.</span>';
+    } else {
+      clsWrap.innerHTML = CLASSES.map(function(c) {
+        return '<label class="cls-check-label"><input type="checkbox" name="cls-cb" value="' + esc(c) + '"><span>' + esc(c) + '</span></label>';
+      }).join('');
+    }
+  }
 }
 
 function syncStickyOffsets() {
@@ -317,12 +414,130 @@ async function resolveSupabaseSession() {
   return currentUser;
 }
 
+async function loadUserProfileName() {
+  if (!currentUser) {
+    currentUserDisplayName = 'Docent';
+    return;
+  }
+  var fallbackName = (currentUser.user_metadata && currentUser.user_metadata.full_name)
+    ? currentUser.user_metadata.full_name
+    : (currentUser.email ? currentUser.email.split('@')[0] : 'Docent');
+  currentUserDisplayName = fallbackName;
+
+  if (!sbClient) return;
+  try {
+    var res = await sbClient
+      .from('profiles')
+      .select('full_name')
+      .eq('id', currentUser.id)
+      .maybeSingle();
+    if (!res.error && res.data && res.data.full_name) {
+      currentUserDisplayName = res.data.full_name;
+    }
+  } catch (err) {}
+}
+
 function getStorageKeyForUser() {
   return currentUser && currentUser.id ? (STORAGE_KEY + '_' + currentUser.id) : STORAGE_KEY;
 }
 
+function getSettingsKeyForUser() {
+  return currentUser && currentUser.id ? (SETTINGS_STORAGE_KEY + '_' + currentUser.id) : SETTINGS_STORAGE_KEY;
+}
+
 function getUserIdPrefix() {
   return currentUser && currentUser.id ? (currentUser.id.slice(0, 8) + '-') : '';
+}
+
+function getDefaultSettingsForUser() {
+  if (isReneAccount()) {
+    return {
+      teaching_days: ['ma', 'wo', 'vr'],
+      subjects: JSON.parse(JSON.stringify(RENE_SUBJECTS)),
+      classes: RENE_CLASSES.slice(),
+      timetable: JSON.parse(JSON.stringify(RENE_TIMETABLE))
+    };
+  }
+  return {
+    teaching_days: ['ma', 'di', 'wo', 'do', 'vr'],
+    subjects: [
+      { id: 'Nederlands', label: 'Nederlands', color: '#2563EB', bg: '#DBEAFE', text: '#1E3A8A' },
+      { id: 'Project', label: 'Project', color: '#D97706', bg: '#FEF3C7', text: '#78350F' },
+      DEFAULT_GENERAL_SUBJECT
+    ],
+    classes: [],
+    timetable: []
+  };
+}
+
+async function loadPlannerSettingsFromSupabase() {
+  var fallback = getDefaultSettingsForUser();
+
+  if (sbClient && currentUser) {
+    try {
+      var res = await sbClient
+        .from(SETTINGS_TABLE)
+        .select('teaching_days, subjects, classes, timetable')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+      if (!res.error && res.data) {
+        writeLocalSettings(res.data);
+        applyPlannerSettings(res.data);
+        return true;
+      }
+
+      if (!res.error && !res.data && isReneAccount()) {
+        await savePlannerSettingsToSupabase(fallback);
+        applyPlannerSettings(fallback);
+        return true;
+      }
+    } catch (err) {
+      console.error('Fout bij laden instellingen:', err);
+    }
+  }
+
+  var raw = null;
+  try { raw = window.localStorage.getItem(getSettingsKeyForUser()); } catch (e) {}
+  if (raw) {
+    try {
+      applyPlannerSettings(JSON.parse(raw));
+      return true;
+    } catch (e) {}
+  }
+
+  applyPlannerSettings(fallback);
+  return false;
+}
+
+function writeLocalSettings(cfg) {
+  try {
+    window.localStorage.setItem(getSettingsKeyForUser(), JSON.stringify(cfg));
+  } catch (e) {}
+}
+
+async function savePlannerSettingsToSupabase(cfg) {
+  writeLocalSettings(cfg);
+  if (!sbClient || !currentUser) return false;
+
+  try {
+    var res = await sbClient
+      .from(SETTINGS_TABLE)
+      .upsert({
+        user_id: currentUser.id,
+        teaching_days: cfg.teaching_days,
+        subjects: cfg.subjects,
+        classes: cfg.classes,
+        timetable: cfg.timetable,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+    if (res.error) throw res.error;
+    return true;
+  } catch (err) {
+    console.error('Fout bij opslaan instellingen:', err);
+    showToast('Foutmelding bij opslaan instellingen');
+    return false;
+  }
 }
 
 function toSupabaseRow(lesson) {
@@ -418,26 +633,30 @@ function writeLocalLessons(list) {
   try { window.localStorage.setItem(getStorageKeyForUser(), str); } catch (e) {}
 }
 
-function generateDefaultLessons(idPrefix) {
+function generateLessonsFromTimetable(timetableList, idPrefix, includeReneTopics) {
   var prefix = idPrefix || '';
+  var slots = Array.isArray(timetableList) ? timetableList : [];
   var arr = [];
   var seq = 1;
+
   SCHOOL_WEEKS.forEach(function(w) {
     if (w.isVacation) return;
-    TIMETABLE.forEach(function(slot) {
+    slots.forEach(function(slot) {
       if (w.holidays[slot.day]) return;
       var title = '';
       var note = slot.defaultNote || '';
       var status = 'open';
 
-      if (slot.slotId === 'wo-5' && PROJECT_TOPICS[w.weekNo]) {
-        title = PROJECT_TOPICS[w.weekNo].title;
-        note = PROJECT_TOPICS[w.weekNo].note;
-        status = PROJECT_TOPICS[w.weekNo].status;
-      }
-      if (w.weekNo === 16 && w.year === 2027 && slot.slotId === 'ma-1') {
-        title = 'Startshot Periode 4 (BBL)';
-        status = 'prepared';
+      if (includeReneTopics) {
+        if (slot.slotId === 'wo-5' && PROJECT_TOPICS[w.weekNo]) {
+          title = PROJECT_TOPICS[w.weekNo].title;
+          note = PROJECT_TOPICS[w.weekNo].note;
+          status = PROJECT_TOPICS[w.weekNo].status;
+        }
+        if (w.weekNo === 16 && w.year === 2027 && slot.slotId === 'ma-1') {
+          title = 'Startshot Periode 4 (BBL)';
+          status = 'prepared';
+        }
       }
 
       arr.push({
@@ -446,10 +665,10 @@ function generateDefaultLessons(idPrefix) {
         weekIndex: w.index,
         slotId: slot.slotId,
         day: slot.day,
-        time: slot.time,
-        hours: slot.hours,
-        subject: slot.subject,
-        classes: slot.classes.slice(),
+        time: slot.time || '',
+        hours: Number(slot.hours) || 1,
+        subject: slot.subject || 'Algemeen',
+        classes: Array.isArray(slot.classes) ? slot.classes.slice() : [],
         title: title,
         note: note,
         url: '',
@@ -457,13 +676,14 @@ function generateDefaultLessons(idPrefix) {
       });
     });
   });
+
   return arr;
 }
 
 function loadLessons() {
   var raw = null;
   try {
-    raw = window.localStorage.getItem(getStorageKeyForUser()) || window.localStorage.getItem(STORAGE_KEY);
+    raw = window.localStorage.getItem(getStorageKeyForUser());
   } catch (e) {
     raw = memFallback;
   }
@@ -473,8 +693,7 @@ function loadLessons() {
       return;
     } catch (e) {}
   }
-  lessons = generateDefaultLessons(getUserIdPrefix());
-  writeLocalLessons(lessons);
+  lessons = [];
 }
 
 function saveLessons(notify, changedItems) {
@@ -487,8 +706,18 @@ function saveLessons(notify, changedItems) {
   }
 }
 
+function updateWelcomeBannerVisibility() {
+  var banner = document.getElementById('welcome-setup-banner');
+  if (!banner) return;
+  if (currentUser && lessons.length === 0 && TIMETABLE.length === 0) {
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
 // =========================================================
-// 4. SPRING NAAR HUIDIGE WEEK (DIRECT BIJ OPENEN & KNOP)
+// 4. SPRING NAAR HUIDIGE WEEK
 // =========================================================
 function jumpToCurrentWeek(withToast) {
   CURRENT_WEEK_INDEX = findCurrentWeekIndex();
@@ -529,7 +758,7 @@ function getSubjectMeta(id) {
   for (var i = 0; i < SUBJECTS.length; i++) {
     if (SUBJECTS[i].id === id) return SUBJECTS[i];
   }
-  return SUBJECTS[SUBJECTS.length - 1];
+  return DEFAULT_GENERAL_SUBJECT;
 }
 
 function renderFilterChips() {
@@ -539,7 +768,7 @@ function renderFilterChips() {
     var style = active
       ? 'background:' + s.color + '; color:#FFFFFF; border-color:' + s.color + ';'
       : '';
-    return '<button type="button" class="filter-chip" style="' + style + '" onclick="setSubject(\'' + s.id + '\')">' + esc(s.label) + '</button>';
+    return '<button type="button" class="filter-chip" style="' + style + '" onclick="setSubject(\'' + esc(s.id) + '\')">' + esc(s.label) + '</button>';
   }).join('');
 
   var clsEl = document.getElementById('class-filters');
@@ -547,7 +776,7 @@ function renderFilterChips() {
   clsEl.innerHTML = allCls.map(function(c) {
     var label = c === 'ALL' ? 'Alle klassen' : c;
     var clsName = activeClass === c ? 'filter-chip active-class' : 'filter-chip';
-    return '<button type="button" class="' + clsName + '" onclick="setClass(\'' + c + '\')">' + esc(label) + '</button>';
+    return '<button type="button" class="' + clsName + '" onclick="setClass(\'' + esc(c) + '\')">' + esc(label) + '</button>';
   }).join('');
 
   updateActiveFilterBadge();
@@ -626,6 +855,7 @@ function updateStats() {
 }
 
 function renderApp() {
+  updateWelcomeBannerVisibility();
   updateStats();
   if (currentView === 'year') renderYearView();
   else renderFocusView();
@@ -640,7 +870,7 @@ function getVisibleDaysForWeek(week, wkLessons) {
     var allForDay = lessons.filter(function(l) {
       return l.weekIndex === week.index && l.day === d.key;
     });
-    if (allForDay.length === 0) return false;
+    if (allForDay.length === 0) return d.teaching;
 
     var hasFilter = activeSubject !== 'ALL' || activeClass !== 'ALL' || Boolean((document.getElementById('search-input').value || '').trim());
     if (hasFilter) {
@@ -707,6 +937,8 @@ function renderYearView() {
         return;
       }
 
+      var defaultAddDay = teachingDays.length ? teachingDays[0] : 'ma';
+
       html += '<div id="week-card-' + w.index + '" class="week-card' + (isCurrent ? ' is-current-week' : '') + '">';
       html += '<div class="week-card-head">' +
         '<div class="week-badges">' +
@@ -718,7 +950,7 @@ function renderYearView() {
         '</div>' +
         '<div class="week-actions">' +
           '<button type="button" class="btn-mini" onclick="openFocusWeek(' + w.index + ')">Weekfocus</button>' +
-          '<button type="button" class="btn-mini" onclick="openModal(' + w.index + ', \'wo\')">+ Extra</button>' +
+          '<button type="button" class="btn-mini" onclick="openModal(' + w.index + ', \'' + defaultAddDay + '\')">+ Extra</button>' +
         '</div>' +
       '</div>';
 
@@ -772,9 +1004,9 @@ function renderNoteCard(item) {
   if (item.time) metaParts.push('<span>' + esc(item.time) + '</span>');
   if (item.author) metaParts.push('<span>• ' + esc(item.author) + '</span>');
 
-  return '<div class="note-card' + (checked ? ' is-checked' : '') + '" onclick="editLesson(\'' + item.id + '\')" title="Klik om agendapunt te bewerken">' +
+  return '<div class="note-card' + (checked ? ' is-checked' : '') + '" onclick="editLesson(\'' + esc(item.id) + '\')" title="Klik om agendapunt te bewerken">' +
     '<div class="note-card-row">' +
-      '<input type="checkbox" class="note-check" ' + (checked ? 'checked' : '') + ' onclick="event.stopPropagation()" onchange="toggleNoteCheck(\'' + item.id + '\', this.checked)" title="Markeer als afgehandeld">' +
+      '<input type="checkbox" class="note-check" ' + (checked ? 'checked' : '') + ' onclick="event.stopPropagation()" onchange="toggleNoteCheck(\'' + esc(item.id) + '\', this.checked)" title="Markeer als afgehandeld">' +
       '<div class="note-body">' +
         '<div class="note-meta">' + metaParts.join('') + '</div>' +
         '<div class="note-title">' + esc(item.title || 'Agendapunt') + '</div>' +
@@ -804,9 +1036,9 @@ function renderLessonCard(les) {
     ? '<div class="lesson-title">' + esc(les.title) + '</div>'
     : '<div class="lesson-placeholder">Klik om onderwerp in te vullen...</div>';
 
-  return '<div class="' + cardClass + '" style="border-left-color:' + meta.color + ';" onclick="editLesson(\'' + les.id + '\')" title="Klik om deze les te bewerken">' +
+  return '<div class="' + cardClass + '" style="border-left-color:' + meta.color + ';" onclick="editLesson(\'' + esc(les.id) + '\')" title="Klik om deze les te bewerken">' +
     '<div class="lesson-top">' +
-      '<span><span class="status-dot" style="background:' + dotColor + ';"></span>' + esc(les.time || '') + (les.hours === 2 ? ' (2u)' : '') + '</span>' +
+      '<span><span class="status-dot" style="background:' + dotColor + ';"></span>' + esc(les.time || '') + (Number(les.hours) > 1 ? ' (' + les.hours + 'u)' : '') + '</span>' +
     '</div>' +
     '<div class="badges-wrap">' +
       '<span class="subj-badge" style="background:' + meta.bg + '; color:' + meta.text + ';">' + esc(les.subject) + '</span>' +
@@ -862,15 +1094,16 @@ function selectFocusWeek(idx) {
 // =========================================================
 function syncDayOptionsForType(isNote, selectedDay) {
   var daySelect = document.getElementById('form-day');
-  var allowed = isNote ? WORKDAYS : WORKDAYS.filter(function(d) { return d.teaching; });
-  var targetVal = selectedDay || daySelect.value || 'wo';
+  var teachingList = WORKDAYS.filter(function(d) { return d.teaching; });
+  var allowed = isNote ? WORKDAYS : (teachingList.length ? teachingList : WORKDAYS);
+  var targetVal = selectedDay || daySelect.value || (allowed[0] ? allowed[0].key : 'ma');
 
   daySelect.innerHTML = allowed.map(function(d) {
     return '<option value="' + d.key + '">' + d.label + '</option>';
   }).join('');
 
   var exists = allowed.some(function(d) { return d.key === targetVal; });
-  daySelect.value = exists ? targetVal : (isNote ? 'di' : 'wo');
+  daySelect.value = exists ? targetVal : (allowed[0] ? allowed[0].key : 'ma');
 }
 
 function syncModalItemType(preferredDay) {
@@ -899,9 +1132,11 @@ function syncModalItemType(preferredDay) {
 }
 
 function openModal(wkIdx, dayKey) {
-  var day = dayKey || 'wo';
+  var defaultDay = teachingDays.length ? teachingDays[0] : 'ma';
+  var day = dayKey || defaultDay;
   var defaultToNote = !isTeachingDay(day);
 
+  syncLessonFormOptions();
   document.getElementById('lesson-form').reset();
   document.getElementById('edit-id').value = '';
   document.getElementById('modal-title').textContent = defaultToNote ? 'Agendapunt toevoegen' : 'Toevoegen aan dag';
@@ -913,7 +1148,7 @@ function openModal(wkIdx, dayKey) {
   document.getElementById('type-lesson').checked = !defaultToNote;
   syncModalItemType(day);
 
-  var cbs = document.querySelectorAll('input[name="cls-cb"]');
+  var cbs = document.querySelectorAll('#form-classes input[name="cls-cb"]');
   cbs.forEach(function(cb) { cb.checked = (activeClass !== 'ALL' && cb.value === activeClass); });
 
   document.getElementById('lesson-modal').classList.remove('hidden');
@@ -923,6 +1158,7 @@ function editLesson(id) {
   var les = lessons.find(function(l) { return l.id === id; });
   if (!les) return;
 
+  syncLessonFormOptions();
   var isNote = isNoteItem(les);
   document.getElementById('edit-id').value = les.id;
   document.getElementById('modal-title').textContent = isNote ? 'Agendapunt bewerken' : 'Lesblok bewerken';
@@ -936,13 +1172,20 @@ function editLesson(id) {
     document.getElementById('form-note-time').value = les.time || '';
     document.getElementById('form-author').value = les.author || '';
   } else {
-    document.getElementById('form-subject').value = les.subject || 'Algemeen';
+    var subjSel = document.getElementById('form-subject');
+    if (les.subject && !Array.from(subjSel.options).some(function(o) { return o.value === les.subject; })) {
+      var extraOpt = document.createElement('option');
+      extraOpt.value = les.subject;
+      extraOpt.textContent = les.subject;
+      subjSel.appendChild(extraOpt);
+    }
+    subjSel.value = les.subject || 'Algemeen';
     document.getElementById('form-time').value = les.time || '';
     document.getElementById('form-hours').value = String(les.hours !== undefined ? les.hours : 1);
     document.getElementById('form-status').value = les.status || 'open';
     document.getElementById('form-url').value = les.url || '';
 
-    var cbs = document.querySelectorAll('input[name="cls-cb"]');
+    var cbs = document.querySelectorAll('#form-classes input[name="cls-cb"]');
     cbs.forEach(function(cb) { cb.checked = (les.classes || []).indexOf(cb.value) !== -1; });
   }
 
@@ -989,7 +1232,9 @@ function saveLesson(e) {
     };
   } else {
     var selectedCls = [];
-    document.querySelectorAll('input[name="cls-cb"]:checked').forEach(function(cb) { selectedCls.push(cb.value); });
+    document.querySelectorAll('#form-classes input[name="cls-cb"]:checked').forEach(function(cb) {
+      selectedCls.push(cb.value);
+    });
 
     data = {
       itemType: 'lesson',
@@ -1032,13 +1277,244 @@ function deleteLesson() {
   showToast('Item verwijderd');
 }
 
+// =========================================================
+// 8. INSTELLINGEN & STANDAARD WEEKROOSTER INVULHULP
+// =========================================================
+function openSetupModal() {
+  setupDraft = {
+    teaching_days: teachingDays.slice(),
+    subjects: JSON.parse(JSON.stringify(userSubjects)),
+    classes: CLASSES.slice(),
+    timetable: JSON.parse(JSON.stringify(TIMETABLE))
+  };
+  renderSetupModal();
+  document.getElementById('setup-modal').classList.remove('hidden');
+}
+
+function closeSetupModal() {
+  document.getElementById('setup-modal').classList.add('hidden');
+}
+
+function renderSetupModal() {
+  var daysEl = document.getElementById('setup-days');
+  daysEl.innerHTML = ALL_DAYS.map(function(d) {
+    var checked = setupDraft.teaching_days.indexOf(d.key) !== -1;
+    return '<label class="cls-check-label">' +
+      '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleSetupDay(\'' + d.key + '\', this.checked)">' +
+      '<span>' + d.label + '</span>' +
+    '</label>';
+  }).join('');
+
+  var subjListEl = document.getElementById('setup-subjects-list');
+  subjListEl.innerHTML = setupDraft.subjects.map(function(s, idx) {
+    var removeBtn = s.id === 'Algemeen'
+      ? ''
+      : '<button type="button" class="setup-chip-remove" onclick="removeSetupSubject(' + idx + ')" title="Vak verwijderen">&times;</button>';
+    return '<span class="setup-chip" style="border-left: 4px solid ' + esc(s.color) + ';">' +
+      '<span>' + esc(s.label) + '</span>' +
+      removeBtn +
+    '</span>';
+  }).join('');
+
+  var clsListEl = document.getElementById('setup-classes-list');
+  if (setupDraft.classes.length === 0) {
+    clsListEl.innerHTML = '<span class="setup-hint">Nog geen klassen toegevoegd.</span>';
+  } else {
+    clsListEl.innerHTML = setupDraft.classes.map(function(c, idx) {
+      return '<span class="setup-chip">' +
+        '<span>' + esc(c) + '</span>' +
+        '<button type="button" class="setup-chip-remove" onclick="removeSetupClass(' + idx + ')" title="Klas verwijderen">&times;</button>' +
+      '</span>';
+    }).join('');
+  }
+
+  var slotSubjEl = document.getElementById('slot-subject');
+  slotSubjEl.innerHTML = setupDraft.subjects.map(function(s) {
+    return '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>';
+  }).join('');
+
+  var slotClsEl = document.getElementById('slot-classes');
+  if (setupDraft.classes.length === 0) {
+    slotClsEl.innerHTML = '<span class="setup-hint">Voeg hierboven eerst één of meer klassen toe.</span>';
+  } else {
+    slotClsEl.innerHTML = setupDraft.classes.map(function(c) {
+      return '<label class="cls-check-label"><input type="checkbox" name="slot-cls-cb" value="' + esc(c) + '"><span>' + esc(c) + '</span></label>';
+    }).join('');
+  }
+
+  var ttListEl = document.getElementById('setup-timetable-list');
+  if (setupDraft.timetable.length === 0) {
+    ttListEl.innerHTML = '<span class="setup-hint">Nog geen vaste lesblokken in je basisrooster. Voeg er hierboven een toe.</span>';
+  } else {
+    ttListEl.innerHTML = setupDraft.timetable.map(function(slot, idx) {
+      var meta = getDraftSubjectMeta(slot.subject);
+      var clsTxt = (slot.classes && slot.classes.length) ? (' • ' + slot.classes.join(', ')) : '';
+      return '<div class="timetable-row">' +
+        '<div class="timetable-row-info">' +
+          '<strong>' + esc(dayLabel(slot.day)) + '</strong>' +
+          '<span>' + esc(slot.time || 'Tijd niet ingevuld') + '</span>' +
+          '<span class="subj-badge" style="background:' + meta.bg + '; color:' + meta.text + ';">' + esc(slot.subject) + '</span>' +
+          '<span>' + (Number(slot.hours) || 1) + 'u' + esc(clsTxt) + '</span>' +
+        '</div>' +
+        '<button type="button" class="setup-chip-remove" onclick="removeTimetableSlot(' + idx + ')" title="Verwijderen">&times;</button>' +
+      '</div>';
+    }).join('');
+  }
+}
+
+function getDraftSubjectMeta(subjId) {
+  for (var i = 0; i < setupDraft.subjects.length; i++) {
+    if (setupDraft.subjects[i].id === subjId) return setupDraft.subjects[i];
+  }
+  return DEFAULT_GENERAL_SUBJECT;
+}
+
+function toggleSetupDay(dayKey, checked) {
+  var idx = setupDraft.teaching_days.indexOf(dayKey);
+  if (checked && idx === -1) setupDraft.teaching_days.push(dayKey);
+  if (!checked && idx !== -1) setupDraft.teaching_days.splice(idx, 1);
+}
+
+function addSetupSubject() {
+  var inp = document.getElementById('new-subject-name');
+  var name = (inp.value || '').trim();
+  if (!name) return;
+  if (setupDraft.subjects.some(function(s) { return s.id.toLowerCase() === name.toLowerCase(); })) {
+    showToast('Dit vak bestaat al');
+    return;
+  }
+  var palette = (document.getElementById('new-subject-color').value || '#2563EB|#DBEAFE|#1E3A8A').split('|');
+  setupDraft.subjects.unshift({
+    id: name,
+    label: name,
+    color: palette[0],
+    bg: palette[1],
+    text: palette[2]
+  });
+  inp.value = '';
+  renderSetupModal();
+}
+
+function removeSetupSubject(idx) {
+  setupDraft.subjects.splice(idx, 1);
+  renderSetupModal();
+}
+
+function addSetupClass() {
+  var inp = document.getElementById('new-class-name');
+  var name = (inp.value || '').trim().toUpperCase();
+  if (!name) return;
+  if (setupDraft.classes.indexOf(name) === -1) {
+    setupDraft.classes.push(name);
+  }
+  inp.value = '';
+  renderSetupModal();
+}
+
+function removeSetupClass(idx) {
+  setupDraft.classes.splice(idx, 1);
+  renderSetupModal();
+}
+
+function addTimetableSlot() {
+  var day = document.getElementById('slot-day').value;
+  var time = document.getElementById('slot-time').value.trim();
+  var subject = document.getElementById('slot-subject').value || 'Algemeen';
+  var hours = parseInt(document.getElementById('slot-hours').value, 10) || 1;
+  var selectedClasses = [];
+  document.querySelectorAll('#slot-classes input[name="slot-cls-cb"]:checked').forEach(function(cb) {
+    selectedClasses.push(cb.value);
+  });
+
+  if (setupDraft.teaching_days.indexOf(day) === -1) {
+    setupDraft.teaching_days.push(day);
+  }
+
+  setupDraft.timetable.push({
+    slotId: day + '-' + Date.now().toString(36) + '-' + (setupDraft.timetable.length + 1),
+    day: day,
+    time: time,
+    hours: hours,
+    subject: subject,
+    classes: selectedClasses
+  });
+
+  document.getElementById('slot-time').value = '';
+  renderSetupModal();
+}
+
+function removeTimetableSlot(idx) {
+  setupDraft.timetable.splice(idx, 1);
+  renderSetupModal();
+}
+
+async function saveSetupOnly() {
+  if (setupDraft.teaching_days.length === 0) {
+    showToast('Kies minimaal één lesdag');
+    return;
+  }
+  applyPlannerSettings(setupDraft);
+  await savePlannerSettingsToSupabase(setupDraft);
+  renderFilterChips();
+  renderApp();
+  closeSetupModal();
+  showToast('Instellingen opgeslagen');
+}
+
+async function saveSetupAndRollout() {
+  if (setupDraft.teaching_days.length === 0) {
+    showToast('Kies minimaal één lesdag');
+    return;
+  }
+  if (setupDraft.timetable.length === 0) {
+    showToast('Voeg eerst minimaal één lesblok toe aan je basisrooster');
+    return;
+  }
+
+  applyPlannerSettings(setupDraft);
+  await savePlannerSettingsToSupabase(setupDraft);
+
+  var generated = generateLessonsFromTimetable(setupDraft.timetable, getUserIdPrefix(), false);
+  var existingKeys = {};
+  lessons.forEach(function(l) {
+    if (l.slotId) {
+      existingKeys[String(l.weekIndex) + '|' + String(l.slotId)] = true;
+    }
+  });
+
+  var newlyAdded = [];
+  generated.forEach(function(item) {
+    var key = String(item.weekIndex) + '|' + String(item.slotId);
+    if (!existingKeys[key]) {
+      lessons.push(item);
+      newlyAdded.push(item);
+      existingKeys[key] = true;
+    }
+  });
+
+  if (newlyAdded.length > 0) {
+    writeLocalLessons(lessons);
+    await upsertLessonsToSupabase(newlyAdded);
+    showToast(newlyAdded.length + ' lesblokken uitgerold over het schooljaar');
+  } else {
+    showToast('Instellingen opgeslagen (alle lesblokken stonden al in je planning)');
+  }
+
+  renderFilterChips();
+  renderApp();
+  closeSetupModal();
+}
+
+// =========================================================
+// 9. EXPORT & TOAST
+// =========================================================
 function csvCell(val) {
   var str = String(val === undefined || val === null ? '' : val);
   return '"' + str.replace(/"/g, '""') + '"';
 }
 
 function dayLabel(dayKey) {
-  var found = WORKDAYS.find(function(d) { return d.key === dayKey; });
+  var found = ALL_DAYS.find(function(d) { return d.key === dayKey; });
   return found ? found.label : (dayKey || '');
 }
 
@@ -1095,16 +1571,18 @@ function showToast(msg) {
   var el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(function() { el.classList.remove('show'); }, 2400);
+  setTimeout(function() { el.classList.remove('show'); }, 2600);
 }
 
 // =========================================================
-// 8. INITIALISATIE BIJ LADEN
+// 10. INITIALISATIE BIJ LADEN
 // =========================================================
 async function init() {
   loadSupabaseConfig();
   initSupabaseClient();
   await resolveSupabaseSession();
+  await loadUserProfileName();
+  await loadPlannerSettingsFromSupabase();
   loadLessons();
   syncStickyOffsets();
   window.addEventListener('resize', syncStickyOffsets);
@@ -1124,9 +1602,7 @@ async function init() {
   document.getElementById('form-week').innerHTML = opts;
   document.getElementById('focus-week-select').innerHTML = opts;
 
-  document.getElementById('form-classes').innerHTML = CLASSES.map(function(c) {
-    return '<label class="cls-check-label"><input type="checkbox" name="cls-cb" value="' + c + '"><span>' + c + '</span></label>';
-  }).join('');
+  syncLessonFormOptions();
 
   var activeW = SCHOOL_WEEKS[CURRENT_WEEK_INDEX];
   document.getElementById('header-active-week').textContent = 'Actieve week ' + activeW.weekNo + ' (' + activeW.dates.range + ')';
@@ -1140,11 +1616,15 @@ async function init() {
         lessons = remoteLessons;
         writeLocalLessons(lessons);
         renderApp();
-      } else {
-        lessons = generateDefaultLessons(getUserIdPrefix());
+      } else if (isReneAccount()) {
+        lessons = generateLessonsFromTimetable(TIMETABLE, getUserIdPrefix(), true);
         writeLocalLessons(lessons);
         renderApp();
         await upsertLessonsToSupabase(lessons);
+      } else {
+        lessons = [];
+        writeLocalLessons(lessons);
+        renderApp();
       }
     } catch (err) {
       console.error('Fout bij laden uit Supabase:', err);
