@@ -117,7 +117,7 @@ async function savePortalSettingsToSupabase() {
 }
 
 function loadAvatarImage() {
-  var paths = ['ReJo Edu.jpeg', 'ReJo%20Edu.jpeg', './ReJo Edu.jpeg'];
+  var paths = ['edunovo-logo.png', './edunovo-logo.png'];
   var idx = 0;
   function tryNext() {
     if (idx >= paths.length) return;
