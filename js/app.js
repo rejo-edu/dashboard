@@ -157,16 +157,19 @@ function switchAuthTab(mode) {
   var tabSignup = document.getElementById('tab-signup');
   var nameGroup = document.getElementById('signup-name-group');
   var submitBtn = document.getElementById('btn-auth-submit');
+  var forgotBtn = document.getElementById('btn-forgot-password');
 
   if (mode === 'signup') {
     tabLogin.classList.remove('active');
     tabSignup.classList.add('active');
     nameGroup.classList.remove('hidden');
+    if (forgotBtn) forgotBtn.classList.add('hidden');
     submitBtn.innerHTML = '<span>Account aanmaken</span>';
   } else {
     tabSignup.classList.remove('active');
     tabLogin.classList.add('active');
     nameGroup.classList.add('hidden');
+    if (forgotBtn) forgotBtn.classList.remove('hidden');
     submitBtn.innerHTML = '<span>Inloggen</span>';
   }
   showAuthMessage('');
@@ -430,6 +433,72 @@ async function completeLoginSession(user) {
   await loadTodos();
   document.getElementById('lock-screen').classList.add('hidden');
   return true;
+}
+
+async function handleForgotPassword() {
+  if (!sbClient) {
+    showAuthMessage('Databaseverbinding niet beschikbaar.', 'error');
+    return;
+  }
+  var email = (document.getElementById('auth-email').value || '').trim();
+  if (!email) {
+    showAuthMessage('Vul eerst je e-mailadres in om een herstellink te ontvangen.', 'error');
+    return;
+  }
+
+  showAuthMessage('');
+  var redirectUrl = window.location.origin + window.location.pathname;
+  var res = await sbClient.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl });
+  if (res && res.error) {
+    showAuthMessage(res.error.message, 'error');
+    return;
+  }
+  showAuthMessage('Controleer je e-mail: er is een link verstuurd om een nieuw wachtwoord in te stellen.', 'success');
+}
+
+function showPasswordRecoveryMode() {
+  var tabs = document.querySelector('.auth-tabs');
+  var authForm = document.getElementById('auth-form');
+  var recForm = document.getElementById('recovery-form');
+  if (tabs) tabs.classList.add('hidden');
+  if (authForm) authForm.classList.add('hidden');
+  if (recForm) recForm.classList.remove('hidden');
+  document.getElementById('lock-screen').classList.remove('hidden');
+}
+
+async function handlePasswordUpdate(e) {
+  e.preventDefault();
+  if (!sbClient) return;
+  var newPassword = document.getElementById('recovery-password').value || '';
+  var msgEl = document.getElementById('recovery-message');
+  var btn = document.getElementById('btn-recovery-submit');
+  if (msgEl) msgEl.classList.add('hidden');
+  btn.disabled = true;
+
+  try {
+    var res = await sbClient.auth.updateUser({ password: newPassword });
+    if (res && res.error) {
+      if (msgEl) {
+        msgEl.textContent = res.error.message;
+        msgEl.className = 'auth-message error';
+      }
+      return;
+    }
+
+    var tabs = document.querySelector('.auth-tabs');
+    var authForm = document.getElementById('auth-form');
+    var recForm = document.getElementById('recovery-form');
+    if (tabs) tabs.classList.remove('hidden');
+    if (authForm) authForm.classList.remove('hidden');
+    if (recForm) recForm.classList.add('hidden');
+
+    if (res && res.data && res.data.user) {
+      await completeLoginSession(res.data.user);
+      showToast('Nieuw wachtwoord opgeslagen');
+    }
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function handleAuthSubmit(e) {
@@ -941,9 +1010,20 @@ async function initPortal() {
   startQuoteLoop();
 
   if (sbClient) {
+    sbClient.auth.onAuthStateChange(function(event) {
+      if (event === 'PASSWORD_RECOVERY') {
+        showPasswordRecoveryMode();
+      }
+    });
+
+    var isRecoveryUrl = (window.location.hash || '').indexOf('type=recovery') !== -1 ||
+      (window.location.search || '').indexOf('type=recovery') !== -1;
+
     var sessionRes = await sbClient.auth.getSession();
     var session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
-    if (session && session.user) {
+    if (isRecoveryUrl) {
+      showPasswordRecoveryMode();
+    } else if (session && session.user) {
       await completeLoginSession(session.user);
     } else {
       applyUserRoleUI();

@@ -33,11 +33,6 @@
         <img id="lock-avatar-img" alt="Edunovo Logo" style="display:none;">
       </div>
 
-      <div class="pill-badge">
-        <span class="dot-green"></span>
-        <span>Persoonlijke Werkomgeving</span>
-      </div>
-
       <h1>Edunovo Portaal</h1>
       <p class="subtitle">Centraal docentenportaal • Log in of maak een account aan</p>
 
@@ -58,7 +53,10 @@
         </div>
 
         <div class="auth-field">
-          <label for="auth-password">Wachtwoord</label>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.3rem;">
+            <label for="auth-password" style="margin-bottom:0;">Wachtwoord</label>
+            <button type="button" id="btn-forgot-password" class="auth-forgot-link" onclick="handleForgotPassword()">Wachtwoord vergeten?</button>
+          </div>
           <input type="password" id="auth-password" required minlength="6" placeholder="Minimaal 6 tekens">
         </div>
 
@@ -67,6 +65,17 @@
         </button>
 
         <div id="auth-message" class="auth-message hidden"></div>
+      </form>
+
+      <form id="recovery-form" onsubmit="handlePasswordUpdate(event)" class="auth-form hidden">
+        <div class="auth-field">
+          <label for="recovery-password">Nieuw wachtwoord</label>
+          <input type="password" id="recovery-password" required minlength="6" placeholder="Minimaal 6 tekens">
+        </div>
+        <button type="submit" id="btn-recovery-submit" class="btn-primary">
+          <span>Nieuw wachtwoord opslaan</span>
+        </button>
+        <div id="recovery-message" class="auth-message hidden"></div>
       </form>
     </div>
   </div>
