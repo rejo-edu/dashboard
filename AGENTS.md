@@ -1,4 +1,4 @@
-# Projectregels en werkwijze
+# Projectregels en werkwijze (Edunovo)
 
 ## Rol en communicatie
 - Schrijf alle uitleg, opmerkingen en foutmeldingen in helder en nuchter Nederlands.
@@ -8,7 +8,7 @@
 ## Technische stack
 - Frontend: HTML5, CSS3, Vanilla JavaScript (of specificeer hier het framework).
 - Backend en database: Supabase (PostgreSQL, Auth, Edge Functions).
-- Hosting en versiebeheer: GitHub (rejo-edu) en GitHub Pages.
+- Hosting en versiebeheer: GitHub (`rejo-edu`) en GitHub Pages.
 
 ## Database en veiligheid (Supabase)
 - Zet op elke nieuwe tabel altijd Row Level Security (RLS) aan.

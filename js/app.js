@@ -38,14 +38,14 @@ var defaultConfig = {
     { name: 'LessonUp', url: 'https://www.lessonup.com/', color: '#8CC63F' },
     { name: 'Microsoft Teams', url: 'https://teams.microsoft.com/', color: '#4F46E5' },
     { name: 'Outlook Mail', url: 'https://outlook.office.com/', color: '#0284C7' },
-    { name: 'GitHub ReJo', url: 'https://github.com/rejo-edu', color: '#1B2A4A' }
+    { name: 'GitHub Edunovo', url: 'https://github.com/rejo-edu', color: '#1B2A4A' }
   ],
   quotes: [
     { text: 'Leren gebeurt pas echt wanneer studenten zelf keuzes durven maken in de praktijk.', author: 'Praktijkwijsheid MBO' },
     { text: 'Een goede ondernemer wacht niet tot de klant binnenloopt, maar verdiept zich eerst in wat die klant zoekt.', author: 'Ondernemer Handel' },
     { text: 'Fouten maken tijdens een project op school is de beste en goedkoopste voorbereiding op de werkvloer.', author: 'BPV & Praktijk' },
     { text: 'Heldere structuur in de les geeft studenten de ruimte om zelfstandig aan de slag te gaan.', author: 'Didactiek in het MBO' },
-    { text: 'Kleine stappen vooruit elke lesweek leveren aan het einde van het jaar het grootste resultaat op.', author: 'ReJo Edu' },
+    { text: 'Kleine stappen vooruit elke lesweek leveren aan het einde van het jaar het grootste resultaat op.', author: 'Edunovo' },
     { text: 'Goede vragen stellen aan een ondernemer levert meer inzicht op dan tien pagina’s theorie lezen.', author: 'Projectonderwijs' }
   ]
 };

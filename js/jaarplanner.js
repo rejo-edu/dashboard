@@ -580,7 +580,7 @@ async function upsertLessonsToSupabase(lessonList) {
     await resolveSupabaseSession();
   }
   if (!currentUser) {
-    showToast('Log eerst in via het ReJo Edu Portaal om in de database op te slaan');
+    showToast('Log eerst in via het Edunovo Portaal om in de database op te slaan');
     return;
   }
 
@@ -608,7 +608,7 @@ async function deleteLessonFromSupabase(lessonId) {
     await resolveSupabaseSession();
   }
   if (!currentUser) {
-    showToast('Log eerst in via het ReJo Edu Portaal om uit de database te verwijderen');
+    showToast('Log eerst in via het Edunovo Portaal om uit de database te verwijderen');
     return;
   }
 
@@ -1631,7 +1631,7 @@ async function init() {
       showToast('Kon planning niet uit database laden');
     }
   } else if (hasSupabaseConfigured()) {
-    showToast('Niet ingelogd: open eerst het ReJo Edu Portaal om te synchroniseren');
+    showToast('Niet ingelogd: open eerst het Edunovo Portaal om te synchroniseren');
   }
 
   setTimeout(function() {

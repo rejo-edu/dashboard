@@ -1,17 +1,17 @@
 /* =========================================================
-   1. REJO EDU HUISSTIJL & VARIABELEN
+   1. EDUNOVO HUISSTIJL & VARIABELEN
    ========================================================= */
 :root {
-  --rejo-green: #8CC63F;
-  --rejo-green-dark: #73A82F;
-  --rejo-green-soft: #F2F9E8;
-  --rejo-teal: #2BB6A8;
-  --rejo-teal-dark: #1F9387;
-  --rejo-teal-soft: #E8F8F6;
-  --rejo-navy: #1B2A4A;
-  --rejo-navy-deep: #111C33;
-  --rejo-amber: #F59E0B;
-  --rejo-amber-soft: #FEF3C7;
+  --edunovo-green: #8CC63F;
+  --edunovo-green-dark: #73A82F;
+  --edunovo-green-soft: #F2F9E8;
+  --edunovo-teal: #2BB6A8;
+  --edunovo-teal-dark: #1F9387;
+  --edunovo-teal-soft: #E8F8F6;
+  --edunovo-navy: #1B2A4A;
+  --edunovo-navy-deep: #111C33;
+  --edunovo-amber: #F59E0B;
+  --edunovo-amber-soft: #FEF3C7;
   --bg-main: #F4F7F6;
   --bg-card: #FFFFFF;
   --text-main: #1B2A4A;
@@ -45,7 +45,7 @@ body {
 .lock-overlay {
   position: fixed;
   inset: 0;
-  background: linear-gradient(135deg, var(--rejo-navy-deep) 0%, var(--rejo-navy) 55%, #1E4D5C 100%);
+  background: linear-gradient(135deg, var(--edunovo-navy-deep) 0%, var(--edunovo-navy) 55%, #1E4D5C 100%);
   z-index: 100;
   display: flex;
   align-items: center;
@@ -66,7 +66,7 @@ body {
   padding: 2.25rem 2rem;
   text-align: center;
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
-  border-top: 6px solid var(--rejo-green);
+  border-top: 6px solid var(--edunovo-green);
 }
 
 .avatar-circle {
@@ -75,9 +75,9 @@ body {
   border-radius: 50%;
   margin: 0 auto 1.15rem;
   overflow: hidden;
-  border: 4px solid var(--rejo-green);
+  border: 4px solid var(--edunovo-green);
   box-shadow: 0 6px 18px rgba(27, 42, 74, 0.16);
-  background: var(--rejo-teal-soft);
+  background: var(--edunovo-teal-soft);
   position: relative;
 }
 
@@ -94,8 +94,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: var(--rejo-green-soft);
-  color: var(--rejo-navy);
+  background: var(--edunovo-green-soft);
+  color: var(--edunovo-navy);
   border: 1px solid rgba(140, 198, 63, 0.45);
   font-size: 0.75rem;
   font-weight: 700;
@@ -108,14 +108,14 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--rejo-green);
+  background: var(--edunovo-green);
   display: inline-block;
 }
 
 .lock-card h1 {
   font-size: 1.65rem;
   font-weight: 800;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   letter-spacing: -0.02em;
 }
 
@@ -128,8 +128,8 @@ body {
 
 .btn-primary {
   width: 100%;
-  background: var(--rejo-green);
-  color: var(--rejo-navy);
+  background: var(--edunovo-green);
+  color: var(--edunovo-navy);
   border: none;
   border-radius: 14px;
   padding: 0.9rem 1.25rem;
@@ -145,7 +145,7 @@ body {
 }
 
 .btn-primary:hover {
-  background: var(--rejo-green-dark);
+  background: var(--edunovo-green-dark);
   color: #FFFFFF;
 }
 
@@ -189,11 +189,11 @@ body {
 }
 
 .pin-row input:focus {
-  border-color: var(--rejo-teal);
+  border-color: var(--edunovo-teal);
 }
 
 .pin-row button {
-  background: var(--rejo-navy);
+  background: var(--edunovo-navy);
   color: #FFFFFF;
   border: none;
   border-radius: 10px;
@@ -214,9 +214,9 @@ body {
    3. TOP HEADER
    ========================================================= */
 .topbar {
-  background: var(--rejo-navy);
+  background: var(--edunovo-navy);
   color: #FFFFFF;
-  border-bottom: 4px solid var(--rejo-green);
+  border-bottom: 4px solid var(--edunovo-green);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -245,8 +245,8 @@ body {
   height: 50px;
   border-radius: 50%;
   overflow: hidden;
-  border: 2.5px solid var(--rejo-green);
-  background: var(--rejo-teal-soft);
+  border: 2.5px solid var(--edunovo-green);
+  background: var(--edunovo-teal-soft);
   flex-shrink: 0;
 }
 
@@ -348,7 +348,7 @@ body {
 .section-header h2 {
   font-size: 1.12rem;
   font-weight: 800;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
 }
 
 .section-header p {
@@ -402,14 +402,14 @@ body {
   height: 5px;
 }
 
-.card-green::before { background: var(--rejo-green); }
-.card-green:hover { border-color: var(--rejo-green); }
+.card-green::before { background: var(--edunovo-green); }
+.card-green:hover { border-color: var(--edunovo-green); }
 
-.card-teal::before { background: var(--rejo-teal); }
-.card-teal:hover { border-color: var(--rejo-teal); }
+.card-teal::before { background: var(--edunovo-teal); }
+.card-teal:hover { border-color: var(--edunovo-teal); }
 
-.card-amber::before { background: var(--rejo-amber); }
-.card-amber:hover { border-color: var(--rejo-amber); }
+.card-amber::before { background: var(--edunovo-amber); }
+.card-amber:hover { border-color: var(--edunovo-amber); }
 
 .card-top {
   display: flex;
@@ -428,9 +428,9 @@ body {
   justify-content: center;
 }
 
-.card-green .card-icon { background: var(--rejo-green-soft); color: var(--rejo-navy); }
-.card-teal .card-icon { background: var(--rejo-teal-soft); color: var(--rejo-teal-dark); }
-.card-amber .card-icon { background: var(--rejo-amber-soft); color: #B45309; }
+.card-green .card-icon { background: var(--edunovo-green-soft); color: var(--edunovo-navy); }
+.card-teal .card-icon { background: var(--edunovo-teal-soft); color: var(--edunovo-teal-dark); }
+.card-amber .card-icon { background: var(--edunovo-amber-soft); color: #B45309; }
 
 .card-tag {
   font-size: 0.7rem;
@@ -439,14 +439,14 @@ body {
   border-radius: 999px;
 }
 
-.card-green .card-tag { background: var(--rejo-green-soft); color: var(--rejo-navy); }
-.card-teal .card-tag { background: var(--rejo-teal-soft); color: var(--rejo-teal-dark); }
-.card-amber .card-tag { background: var(--rejo-amber-soft); color: #92400E; }
+.card-green .card-tag { background: var(--edunovo-green-soft); color: var(--edunovo-navy); }
+.card-teal .card-tag { background: var(--edunovo-teal-soft); color: var(--edunovo-teal-dark); }
+.card-amber .card-tag { background: var(--edunovo-amber-soft); color: #92400E; }
 
 .project-card h3 {
   font-size: 1.08rem;
   font-weight: 800;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   margin-bottom: 0.45rem;
 }
 
@@ -465,7 +465,7 @@ body {
   justify-content: space-between;
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
 }
 
 .card-arrow {
@@ -479,9 +479,9 @@ body {
   transition: background 0.15s ease;
 }
 
-.card-green:hover .card-arrow { background: var(--rejo-green); }
-.card-teal:hover .card-arrow { background: var(--rejo-teal); color: #FFFFFF; }
-.card-amber:hover .card-arrow { background: var(--rejo-amber); }
+.card-green:hover .card-arrow { background: var(--edunovo-green); }
+.card-teal:hover .card-arrow { background: var(--edunovo-teal); color: #FFFFFF; }
+.card-amber:hover .card-arrow { background: var(--edunovo-amber); }
 
 /* =========================================================
    6. SNELLE DAGELIJKSE TOOLS & KLASSEN
@@ -504,7 +504,7 @@ body {
   font-size: 0.7rem;
   font-weight: 700;
   background: #F1F5F9;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   padding: 0.22rem 0.55rem;
   border-radius: 6px;
   border: 1px solid #E2E8F0;
@@ -537,7 +537,7 @@ body {
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border-color);
   background: #FAFCFB;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   text-decoration: none;
   font-size: 0.82rem;
   font-weight: 700;
@@ -545,8 +545,8 @@ body {
 }
 
 .tool-btn:hover {
-  border-color: var(--rejo-teal);
-  background: var(--rejo-teal-soft);
+  border-color: var(--edunovo-teal);
+  background: var(--edunovo-teal-soft);
   transform: translateY(-1px);
 }
 
@@ -565,8 +565,8 @@ body {
 }
 
 .todo-badge {
-  background: var(--rejo-green-soft);
-  color: var(--rejo-navy);
+  background: var(--edunovo-green-soft);
+  color: var(--edunovo-navy);
   border: 1px solid rgba(140, 198, 63, 0.45);
   font-size: 0.72rem;
   font-weight: 800;
@@ -586,20 +586,20 @@ body {
   border-radius: var(--radius-md);
   padding: 0.68rem 0.9rem;
   font-size: 0.86rem;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   background: #FAFCFB;
   outline: none;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .todo-input:focus {
-  border-color: var(--rejo-teal);
+  border-color: var(--edunovo-teal);
   background: #FFFFFF;
 }
 
 .todo-add-btn {
-  background: var(--rejo-green);
-  color: var(--rejo-navy);
+  background: var(--edunovo-green);
+  color: var(--edunovo-navy);
   border: none;
   border-radius: var(--radius-md);
   padding: 0.68rem 1.05rem;
@@ -611,7 +611,7 @@ body {
 }
 
 .todo-add-btn:hover {
-  background: var(--rejo-green-dark);
+  background: var(--edunovo-green-dark);
   color: #FFFFFF;
 }
 
@@ -636,7 +636,7 @@ body {
 }
 
 .todo-item:hover {
-  border-color: var(--rejo-teal);
+  border-color: var(--edunovo-teal);
 }
 
 .todo-item.done {
@@ -652,14 +652,14 @@ body {
   cursor: pointer;
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   word-break: break-word;
 }
 
 .todo-checkbox {
   width: 18px;
   height: 18px;
-  accent-color: var(--rejo-green-dark);
+  accent-color: var(--edunovo-green-dark);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -727,8 +727,8 @@ body {
 }
 
 .week-badge {
-  background: var(--rejo-navy);
-  color: var(--rejo-green);
+  background: var(--edunovo-navy);
+  color: var(--edunovo-green);
   font-size: 0.74rem;
   font-weight: 800;
   padding: 0.22rem 0.65rem;
@@ -750,7 +750,7 @@ body {
 .digital-time {
   font-size: 1.85rem;
   font-weight: 800;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -768,7 +768,7 @@ body {
   margin-top: 0.45rem;
   font-size: 0.76rem;
   font-weight: 700;
-  color: var(--rejo-teal-dark);
+  color: var(--edunovo-teal-dark);
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -788,12 +788,12 @@ body {
   padding: 0.3rem 0.55rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   cursor: pointer;
 }
 
 .cal-btn:hover {
-  background: var(--rejo-green-soft);
+  background: var(--edunovo-green-soft);
 }
 
 .cal-weekdays,
@@ -813,7 +813,7 @@ body {
 }
 
 .cal-wk-col {
-  color: var(--rejo-teal-dark);
+  color: var(--edunovo-teal-dark);
 }
 
 .cal-rows {
@@ -825,8 +825,8 @@ body {
 .cal-wk-num {
   font-size: 0.68rem;
   font-weight: 800;
-  color: var(--rejo-teal-dark);
-  background: var(--rejo-teal-soft);
+  color: var(--edunovo-teal-dark);
+  background: var(--edunovo-teal-soft);
   border-radius: 6px;
   padding: 0.32rem 0;
 }
@@ -836,7 +836,7 @@ body {
   font-weight: 600;
   padding: 0.32rem 0;
   border-radius: 7px;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
 }
 
 .cal-day.other-month {
@@ -844,13 +844,13 @@ body {
 }
 
 .cal-day.teaching-day {
-  background: var(--rejo-teal-soft);
-  color: var(--rejo-navy);
+  background: var(--edunovo-teal-soft);
+  color: var(--edunovo-navy);
 }
 
 .cal-day.today {
-  background: var(--rejo-green) !important;
-  color: var(--rejo-navy) !important;
+  background: var(--edunovo-green) !important;
+  color: var(--edunovo-navy) !important;
   font-weight: 800;
   box-shadow: 0 2px 6px rgba(140, 198, 63, 0.4);
 }
@@ -873,13 +873,13 @@ body {
 
 /* Roterende Spreuk */
 .quote-box {
-  border-left: 4px solid var(--rejo-teal);
+  border-left: 4px solid var(--edunovo-teal);
 }
 
 .quote-text {
   font-size: 0.92rem;
   font-weight: 700;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   line-height: 1.45;
   margin-bottom: 0.45rem;
 }
@@ -928,10 +928,10 @@ body {
 }
 
 .modal-head {
-  background: var(--rejo-navy);
+  background: var(--edunovo-navy);
   color: #FFFFFF;
   padding: 1rem 1.35rem;
-  border-bottom: 4px solid var(--rejo-green);
+  border-bottom: 4px solid var(--edunovo-green);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1011,7 +1011,7 @@ body {
 .btn-secondary {
   background: #FFFFFF;
   border: 1.5px solid var(--border-color);
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   border-radius: 10px;
   padding: 0.55rem 1rem;
   font-size: 0.84rem;
@@ -1020,9 +1020,9 @@ body {
 }
 
 .btn-save {
-  background: var(--rejo-green);
+  background: var(--edunovo-green);
   border: none;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   border-radius: 10px;
   padding: 0.55rem 1.15rem;
   font-size: 0.84rem;
@@ -1034,9 +1034,9 @@ body {
   position: fixed;
   bottom: 1.25rem;
   right: 1.25rem;
-  background: var(--rejo-navy);
+  background: var(--edunovo-navy);
   color: #FFFFFF;
-  border-left: 4px solid var(--rejo-green);
+  border-left: 4px solid var(--edunovo-green);
   padding: 0.75rem 1.1rem;
   border-radius: 12px;
   font-size: 0.84rem;
@@ -1096,7 +1096,7 @@ footer {
 }
 
 .auth-tab.active {
-  background: var(--rejo-navy);
+  background: var(--edunovo-navy);
   color: #FFFFFF;
 }
 
@@ -1122,12 +1122,12 @@ footer {
   border-radius: 10px;
   padding: 0.65rem 0.8rem;
   font-size: 0.88rem;
-  color: var(--rejo-navy);
+  color: var(--edunovo-navy);
   outline: none;
 }
 
 .auth-field input:focus {
-  border-color: var(--rejo-teal);
+  border-color: var(--edunovo-teal);
 }
 
 .auth-message {

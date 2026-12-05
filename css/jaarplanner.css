@@ -1,5 +1,5 @@
 /* =========================================================
-   1. HUISSTIJL & VARIABELEN (NOORDERPOORT & REJO EDU)
+   1. HUISSTIJL & VARIABELEN (NOORDERPOORT & EDUNOVO)
    ========================================================= */
 :root {
   --np-yellow: #FFD100;
@@ -7,8 +7,8 @@
   --np-yellow-soft: #FFFBEB;
   --np-black: #111827;
   --np-dark: #1F2937;
-  --rejo-green: #8CC63F;
-  --rejo-teal: #2BB6A8;
+  --edunovo-green: #8CC63F;
+  --edunovo-teal: #2BB6A8;
   --bg-page: #F3F4F6;
   --bg-card: #FFFFFF;
   --text-main: #111827;
@@ -662,7 +662,7 @@ body {
 .note-card {
   background: #F0FDFA;
   border: 1px solid #99F6E4;
-  border-left: 4px solid var(--rejo-teal);
+  border-left: 4px solid var(--edunovo-teal);
   border-radius: 10px;
   padding: 0.55rem 0.65rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
@@ -671,7 +671,7 @@ body {
 }
 
 .note-card:hover {
-  border-color: var(--rejo-teal);
+  border-color: var(--edunovo-teal);
 }
 
 .note-card.is-checked {
