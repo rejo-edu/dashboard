@@ -1,2216 +1,260 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaarplanner 2026-2027 • Noorderpoort Stadskanaal</title>
-    <style>
-        /* =========================================================
-           1. HUISSTIJL & VARIABELEN (NOORDERPOORT & REJO EDU)
-           ========================================================= */
-        :root {
-            --np-yellow: #FFD100;
-            --np-yellow-hover: #E6BC00;
-            --np-yellow-soft: #FFFBEB;
-            --np-black: #111827;
-            --np-dark: #1F2937;
-            --rejo-green: #8CC63F;
-            --rejo-teal: #2BB6A8;
-            --bg-page: #F3F4F6;
-            --bg-card: #FFFFFF;
-            --text-main: #111827;
-            --text-muted: #6B7280;
-            --border-color: #E5E7EB;
-            --radius-lg: 16px;
-            --radius-md: 10px;
-            --shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.05);
-            --shadow-md: 0 10px 25px rgba(17, 24, 39, 0.12);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-page);
-            color: var(--text-main);
-            line-height: 1.45;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* =========================================================
-           2. TOP HEADER MET TERUGKNOP & HUIDIGE WEEK
-           ========================================================= */
-        .topbar {
-            background: var(--np-black);
-            color: #FFFFFF;
-            border-bottom: 4px solid var(--np-yellow);
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-        }
-
-        .topbar-inner {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0.75rem 1.25rem;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.85rem;
-        }
-
-        .header-left {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.85rem;
-        }
-
-        .btn-back-portal {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            background: var(--rejo-green);
-            color: var(--np-black);
-            text-decoration: none;
-            font-weight: 800;
-            font-size: 0.82rem;
-            padding: 0.52rem 0.9rem;
-            border-radius: var(--radius-md);
-            box-shadow: 0 2px 8px rgba(140, 198, 63, 0.35);
-            transition: transform 0.12s ease, background 0.15s ease;
-        }
-
-        .btn-back-portal:hover {
-            background: #7AB32E;
-            color: #FFFFFF;
-            transform: translateY(-1px);
-        }
-
-        .brand-divider {
-            width: 1px;
-            height: 28px;
-            background: #374151;
-        }
-
-        .np-logo {
-            background: var(--np-yellow);
-            color: var(--np-black);
-            font-weight: 900;
-            font-size: 0.95rem;
-            padding: 0.42rem 0.65rem;
-            border-radius: 8px;
-            letter-spacing: -0.02em;
-        }
-
-        .title-block h1 {
-            font-size: 1.08rem;
-            font-weight: 800;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .badge-location {
-            background: rgba(255, 209, 0, 0.16);
-            color: var(--np-yellow);
-            border: 1px solid rgba(255, 209, 0, 0.4);
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 0.15rem 0.55rem;
-            border-radius: 999px;
-        }
-
-        .title-sub {
-            font-size: 0.75rem;
-            color: #9CA3AF;
-            margin-top: 0.1rem;
-        }
-
-        .header-right {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        .stats-pill {
-            background: var(--np-dark);
-            border: 1px solid #374151;
-            border-radius: var(--radius-md);
-            padding: 0.38rem 0.85rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 0.76rem;
-        }
-
-        .stat-label {
-            color: #9CA3AF;
-            font-size: 0.66rem;
-            text-transform: uppercase;
-            font-weight: 700;
-            display: block;
-        }
-
-        .stat-val {
-            font-weight: 800;
-            color: #FFFFFF;
-        }
-
-        .stat-val.yellow {
-            color: var(--np-yellow);
-        }
-
-        .btn-current-week {
-            background: var(--np-yellow);
-            color: var(--np-black);
-            border: none;
-            border-radius: var(--radius-md);
-            padding: 0.55rem 0.9rem;
-            font-size: 0.8rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            transition: background 0.15s ease;
-        }
-
-        .btn-current-week:hover {
-            background: var(--np-yellow-hover);
-        }
-
-        .btn-header-dark {
-            background: var(--np-dark);
-            color: #FFFFFF;
-            border: 1px solid #374151;
-            border-radius: var(--radius-md);
-            padding: 0.52rem 0.85rem;
-            font-size: 0.8rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.15s ease;
-        }
-
-        .btn-header-dark:hover {
-            background: #374151;
-        }
-
-        .sync-badge {
-            background: var(--np-dark);
-            border: 1px solid #374151;
-            border-radius: var(--radius-md);
-            padding: 0.48rem 0.8rem;
-            font-size: 0.75rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            color: #E5E7EB;
-        }
-
-        .sync-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #9CA3AF;
-            display: inline-block;
-            flex-shrink: 0;
-        }
-
-        .sync-badge.synced {
-            border-color: rgba(140, 198, 63, 0.55);
-            color: #ECFCCB;
-        }
-
-        .sync-badge.synced .sync-dot {
-            background: var(--rejo-green);
-        }
-
-        .sync-badge.local {
-            border-color: rgba(255, 209, 0, 0.45);
-            color: #FEF08A;
-        }
-
-        .sync-badge.local .sync-dot {
-            background: var(--np-yellow);
-        }
-
-        .sync-badge.error {
-            border-color: rgba(248, 113, 113, 0.65);
-            color: #FECACA;
-        }
-
-        .sync-badge.error .sync-dot {
-            background: #EF4444;
-        }
-
-        .sql-snippet {
-            background: #111827;
-            color: #E5E7EB;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.72rem;
-            padding: 0.75rem;
-            border-radius: 9px;
-            overflow-x: auto;
-            white-space: pre;
-            line-height: 1.45;
-        }
-
-        .helper-note {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            line-height: 1.45;
-        }
-
-        /* =========================================================
-           3. FILTERBALK & WEERGAVE CONTROLS
-           ========================================================= */
-        .filter-bar {
-            background: #FFFFFF;
-            border-bottom: 1px solid var(--border-color);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .filter-inner {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0.75rem 1.25rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
-        }
-
-        .filter-row-top {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.65rem;
-        }
-
-        .view-switch {
-            display: inline-flex;
-            background: #F3F4F6;
-            padding: 0.22rem;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border-color);
-        }
-
-        .view-btn {
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            font-weight: 700;
-            padding: 0.42rem 0.85rem;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .view-btn.active {
-            background: var(--np-black);
-            color: var(--np-yellow);
-        }
-
-        .search-controls {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .input-control {
-            background: #F9FAFB;
-            border: 1px solid #D1D5DB;
-            border-radius: 8px;
-            padding: 0.42rem 0.75rem;
-            font-size: 0.8rem;
-            color: var(--text-main);
-            outline: none;
-        }
-
-        .input-control:focus {
-            border-color: var(--np-black);
-            background: #FFFFFF;
-        }
-
-        .chip-row {
-            display: flex;
-            align-items: center;
-            gap: 0.45rem;
-            overflow-x: auto;
-            padding-bottom: 0.15rem;
-        }
-
-        .chip-label {
-            font-size: 0.7rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            width: 44px;
-            flex-shrink: 0;
-        }
-
-        .filter-chip {
-            border: 1px solid #D1D5DB;
-            background: #F9FAFB;
-            color: #374151;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.3rem 0.7rem;
-            border-radius: 8px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.12s ease;
-        }
-
-        .filter-chip:hover {
-            background: #E5E7EB;
-        }
-
-        .filter-chip.active-class {
-            background: var(--np-black);
-            color: var(--np-yellow);
-            border-color: var(--np-black);
-        }
-
-        /* =========================================================
-           4. HOOFDCONTAINER & PERIODES
-           ========================================================= */
-        .main-container {
-            max-width: 1280px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 1.5rem 1.25rem 3rem;
-            flex: 1;
-        }
-
-        .period-section {
-            margin-bottom: 2.25rem;
-        }
-
-        .period-header {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            padding-bottom: 0.5rem;
-            margin-bottom: 0.9rem;
-            border-bottom: 2.5px solid var(--np-black);
-        }
-
-        .period-tag {
-            background: var(--np-black);
-            color: var(--np-yellow);
-            font-weight: 900;
-            font-size: 0.78rem;
-            padding: 0.25rem 0.6rem;
-            border-radius: 6px;
-        }
-
-        .period-header h2 {
-            font-size: 1.05rem;
-            font-weight: 800;
-        }
-
-        .weeks-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.85rem;
-        }
-
-        /* =========================================================
-           5. WEEKKAARTEN & HUIDIGE WEEK HIGHLIGHT
-           ========================================================= */
-        .week-card {
-            background: var(--bg-card);
-            border: 1.5px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            box-shadow: var(--shadow-sm);
-            scroll-margin-top: 135px;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .week-card.is-current-week {
-            border: 2.5px solid var(--np-yellow);
-            box-shadow: 0 8px 24px rgba(255, 209, 0, 0.28);
-        }
-
-        .week-card.is-current-week .week-card-head {
-            background: var(--np-yellow-soft);
-            border-bottom-color: #FDE68A;
-        }
-
-        .week-card-head {
-            background: #F9FAFB;
-            padding: 0.6rem 1rem;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-        }
-
-        .week-badges {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.45rem;
-        }
-
-        .wk-num {
-            background: var(--np-black);
-            color: #FFFFFF;
-            font-size: 0.75rem;
-            font-weight: 800;
-            padding: 0.22rem 0.55rem;
-            border-radius: 6px;
-        }
-
-        .leswk-num {
-            background: var(--np-yellow);
-            color: var(--np-black);
-            font-size: 0.75rem;
-            font-weight: 800;
-            padding: 0.22rem 0.55rem;
-            border-radius: 6px;
-        }
-
-        .current-week-pill {
-            background: var(--rejo-green);
-            color: var(--np-black);
-            font-size: 0.72rem;
-            font-weight: 900;
-            padding: 0.22rem 0.65rem;
-            border-radius: 999px;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-
-        .wk-date-range {
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: #374151;
-        }
-
-        .special-pill {
-            background: #FEF3C7;
-            color: #92400E;
-            border: 1px solid #FCD34D;
-            font-size: 0.73rem;
-            font-weight: 700;
-            padding: 0.18rem 0.6rem;
-            border-radius: 999px;
-        }
-
-        .week-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        .btn-mini {
-            background: #FFFFFF;
-            border: 1px solid #D1D5DB;
-            color: var(--text-main);
-            font-size: 0.74rem;
-            font-weight: 700;
-            padding: 0.28rem 0.6rem;
-            border-radius: 7px;
-            cursor: pointer;
-        }
-
-        .btn-mini:hover {
-            border-color: var(--np-black);
-            background: #F3F4F6;
-        }
-
-        .vacation-card {
-            background: repeating-linear-gradient(
-                -45deg,
-                #FFFBEB,
-                #FFFBEB 10px,
-                #FEF3C7 10px,
-                #FEF3C7 20px
-            );
-            border: 1.5px solid #FCD34D;
-            border-radius: var(--radius-md);
-            padding: 0.75rem 1rem;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-            scroll-margin-top: 135px;
-        }
-
-        .vacation-card.is-current-week {
-            border: 2.5px solid var(--np-black);
-        }
-
-        /* =========================================================
-           6. LESDAGEN GRID (MA / WO / VR) & LESBLOKKEN
-           ========================================================= */
-        .days-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-        }
-
-        @media (min-width: 820px) {
-            .days-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-            .day-col + .day-col {
-                border-left: 1px solid var(--border-color);
-            }
-        }
-
-        .day-col {
-            padding: 0.75rem;
-            min-height: 115px;
-            border-top: 1px solid var(--border-color);
-        }
-
-        @media (min-width: 820px) {
-            .day-col {
-                border-top: none;
-            }
-        }
-
-        .day-col.holiday-col {
-            background: #FEF2F2;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .day-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 0.55rem;
-            font-size: 0.78rem;
-            font-weight: 800;
-        }
-
-        .day-date {
-            color: var(--text-muted);
-            font-weight: 600;
-            margin-left: 0.3rem;
-        }
-
-        .holiday-notice {
-            background: #FFFFFF;
-            border: 1px solid #FECACA;
-            color: #991B1B;
-            font-size: 0.78rem;
-            font-weight: 700;
-            padding: 0.55rem 0.75rem;
-            border-radius: 8px;
-            margin: auto 0;
-        }
-
-        .lessons-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .lesson-card {
-            background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-left-width: 4px;
-            border-radius: 10px;
-            padding: 0.6rem 0.7rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-            transition: border-color 0.15s ease, transform 0.1s ease;
-        }
-
-        .lesson-card:hover {
-            border-color: var(--np-black);
-        }
-
-        .lesson-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.4rem;
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-bottom: 0.3rem;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-            margin-right: 0.3rem;
-        }
-
-        .lesson-actions {
-            display: flex;
-            gap: 0.25rem;
-        }
-
-        .icon-btn {
-            background: #F3F4F6;
-            border: none;
-            border-radius: 5px;
-            padding: 0.18rem 0.4rem;
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: #374151;
-            cursor: pointer;
-        }
-
-        .icon-btn:hover {
-            background: var(--np-yellow);
-            color: var(--np-black);
-        }
-
-        .badges-wrap {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.3rem;
-            margin-bottom: 0.35rem;
-        }
-
-        .subj-badge {
-            font-size: 0.69rem;
-            font-weight: 800;
-            padding: 0.14rem 0.45rem;
-            border-radius: 5px;
-        }
-
-        .cls-badge {
-            font-size: 0.67rem;
-            font-weight: 700;
-            background: #F3F4F6;
-            color: #1F2937;
-            border: 1px solid #E5E7EB;
-            padding: 0.12rem 0.4rem;
-            border-radius: 5px;
-        }
-
-        .lesson-title {
-            font-size: 0.82rem;
-            font-weight: 800;
-            color: var(--np-black);
-            cursor: pointer;
-        }
-
-        .lesson-title:hover {
-            text-decoration: underline;
-        }
-
-        .lesson-placeholder {
-            font-size: 0.76rem;
-            color: #9CA3AF;
-            font-style: italic;
-            cursor: pointer;
-        }
-
-        .lesson-placeholder:hover {
-            color: var(--np-black);
-        }
-
-        .lesson-note {
-            font-size: 0.75rem;
-            color: #4B5563;
-            margin-top: 0.25rem;
-        }
-
-        .lesson-link {
-            display: inline-block;
-            margin-top: 0.4rem;
-            font-size: 0.73rem;
-            font-weight: 700;
-            color: #1D4ED8;
-            background: #EFF6FF;
-            padding: 0.2rem 0.55rem;
-            border-radius: 6px;
-            text-decoration: none;
-        }
-
-        .lesson-link:hover {
-            background: #DBEAFE;
-        }
-
-        /* Focus Week Balk */
-        .focus-bar {
-            background: #FFFFFF;
-            border: 1.5px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 0.9rem 1.15rem;
-            margin-bottom: 1.25rem;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-        }
-
-        .focus-bar.hidden {
-            display: none;
-        }
-
-        .focus-nav-group {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-        }
-
-        /* =========================================================
-           7. MODAL & TOAST
-           ========================================================= */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(17, 24, 39, 0.65);
-            z-index: 80;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-        }
-
-        .modal-backdrop.hidden {
-            display: none !important;
-        }
-
-        .modal-box {
-            background: #FFFFFF;
-            width: 100%;
-            max-width: 500px;
-            max-height: 90vh;
-            border-radius: 18px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: var(--shadow-md);
-        }
-
-        .modal-head {
-            background: var(--np-black);
-            color: #FFFFFF;
-            padding: 0.95rem 1.25rem;
-            border-bottom: 3px solid var(--np-yellow);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .modal-head h3 {
-            font-size: 1rem;
-            font-weight: 800;
-        }
-
-        .modal-body {
-            padding: 1.25rem;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 0.85rem;
-        }
-
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
-        }
-
-        .field label {
-            display: block;
-            font-size: 0.7rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            margin-bottom: 0.25rem;
-        }
-
-        .field input,
-        .field select,
-        .field textarea {
-            width: 100%;
-            border: 1.5px solid #D1D5DB;
-            border-radius: 9px;
-            padding: 0.5rem 0.7rem;
-            font-size: 0.84rem;
-            font-family: inherit;
-        }
-
-        .class-checkboxes {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.4rem;
-        }
-
-        .cls-check-label input {
-            display: none;
-        }
-
-        .cls-check-label span {
-            display: inline-block;
-            padding: 0.32rem 0.65rem;
-            border-radius: 7px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            border: 1px solid #D1D5DB;
-            background: #F9FAFB;
-            cursor: pointer;
-        }
-
-        .cls-check-label input:checked + span {
-            background: var(--np-black);
-            color: var(--np-yellow);
-            border-color: var(--np-black);
-        }
-
-        .modal-foot {
-            padding: 0.85rem 1.25rem;
-            border-top: 1px solid var(--border-color);
-            background: #F9FAFB;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .btn-save {
-            background: var(--np-yellow);
-            color: var(--np-black);
-            border: none;
-            border-radius: 9px;
-            padding: 0.55rem 1.15rem;
-            font-size: 0.84rem;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .btn-cancel {
-            background: #FFFFFF;
-            border: 1px solid #D1D5DB;
-            color: #374151;
-            border-radius: 9px;
-            padding: 0.55rem 0.95rem;
-            font-size: 0.84rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-delete {
-            background: #FEE2E2;
-            border: none;
-            color: #B91C1C;
-            border-radius: 9px;
-            padding: 0.55rem 0.85rem;
-            font-size: 0.8rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 1.25rem;
-            right: 1.25rem;
-            background: var(--np-black);
-            color: #FFFFFF;
-            border-left: 4px solid var(--np-yellow);
-            padding: 0.75rem 1.1rem;
-            border-radius: 10px;
-            font-size: 0.84rem;
-            font-weight: 700;
-            box-shadow: var(--shadow-md);
-            z-index: 100;
-            opacity: 0;
-            transform: translateY(15px);
-            pointer-events: none;
-            transition: all 0.25s ease;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        footer {
-            background: #FFFFFF;
-            border-top: 1px solid var(--border-color);
-            padding: 0.9rem 1.25rem;
-            font-size: 0.76rem;
-            color: var(--text-muted);
-        }
-
-        .footer-inner {
-            max-width: 1280px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jaarplanner 2026 2027 • Noorderpoort Stadskanaal</title>
+  <link rel="stylesheet" href="css/jaarplanner.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-    <!-- =========================================================
-         TOP HEADER MET TERUGKNOP NAAR REJO EDU PORTAAL
-         ========================================================= -->
-    <header class="topbar">
-        <div class="topbar-inner">
-            <div class="header-left">
-                <a href="index.html" class="btn-back-portal" title="Terug naar het ReJo Edu startportaal">
-                    <span>← ReJo Edu Portaal</span>
-                </a>
-                <div class="brand-divider"></div>
-                <div class="np-logo">NP</div>
-                <div class="title-block">
-                    <h1>
-                        <span>Jaarplanner 2026-2027</span>
-                        <span class="badge-location">Stadskanaal • Ondernemer Handel &amp; VSO</span>
-                    </h1>
-                    <div class="title-sub">
-                        Docent René de Jonge • Lesdagen Ma / Wo / Vr • <span id="header-active-week" style="color: var(--np-yellow); font-weight: 700;">Week laden...</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="header-right">
-                <div class="stats-pill">
-                    <div>
-                        <span class="stat-label">Lesuren</span>
-                        <span id="stat-hours" class="stat-val">0 uur</span>
-                    </div>
-                    <div style="width:1px; height:22px; background:#374151;"></div>
-                    <div>
-                        <span class="stat-label">Ingevuld</span>
-                        <span id="stat-progress" class="stat-val yellow">0 / 0</span>
-                    </div>
-                </div>
-
-                <div id="sync-status-badge" class="sync-badge local" title="Synchronisatiestatus met Supabase">
-                    <span class="sync-dot"></span>
-                    <span id="sync-status-text">Verbinden...</span>
-                </div>
-
-                <button type="button" class="btn-current-week" onclick="jumpToCurrentWeek(true)">
-                    <span>Huidige week</span>
-                </button>
-
-                <button type="button" class="btn-header-dark" onclick="openModal()">
-                    <span>+ Extra les</span>
-                </button>
-
-                <button type="button" class="btn-header-dark" onclick="openSupabaseModal()">
-                    <span>Database</span>
-                </button>
-
-                <button type="button" class="btn-header-dark" onclick="exportBackup()" title="Download backup van je jaarplanning">
-                    <span>Backup</span>
-                </button>
-            </div>
+  <!-- =========================================================
+       TOP HEADER MET TERUGKNOP NAAR REJO EDU PORTAAL
+       ========================================================= -->
+  <header class="topbar" id="main-topbar">
+    <div class="topbar-inner">
+      <div class="header-left">
+        <a href="index.html" class="btn-back-portal" title="Terug naar het ReJo Edu startportaal">
+          <span>← ReJo Edu Portaal</span>
+        </a>
+        <div class="brand-divider"></div>
+        <div class="title-block">
+          <h1>
+            <span>Jaarplanner 2026 2027</span>
+            <span class="badge-location">Stadskanaal • Ondernemer Handel &amp; VSO</span>
+          </h1>
+          <div class="title-sub">
+            Docent René de Jonge • Lesdagen Ma / Wo / Vr • <span id="header-active-week" style="color: var(--np-yellow); font-weight: 700;">Week laden...</span>
+          </div>
         </div>
-    </header>
+      </div>
 
-    <!-- =========================================================
-         FILTERBALK
-         ========================================================= -->
-    <div class="filter-bar">
-        <div class="filter-inner">
-            <div class="filter-row-top">
-                <div class="view-switch">
-                    <button type="button" id="btn-view-year" class="view-btn active" onclick="setView('year')">Jaaroverzicht (48 weken)</button>
-                    <button type="button" id="btn-view-focus" class="view-btn" onclick="setView('focus')">Lesweek Focus</button>
-                </div>
-
-                <div class="search-controls">
-                    <input type="text" id="search-input" class="input-control" oninput="renderApp()" placeholder="Zoek op onderwerp of notitie...">
-                    <select id="period-select" class="input-control" onchange="jumpToPeriod(this.value)">
-                        <option value="all">Alle periodes (Wk 36 t/m 35)</option>
-                        <option value="P1">Periode 1 (Wk 36 t/m 45)</option>
-                        <option value="P2">Periode 2 (Wk 46 t/m 3)</option>
-                        <option value="P3">Periode 3 (Wk 4 t/m 13)</option>
-                        <option value="P4">Periode 4 (Wk 14 t/m 23)</option>
-                        <option value="P5">Periode 5 &amp; Zomer (Wk 24 t/m 35)</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="chip-row">
-                <span class="chip-label">Vak</span>
-                <div id="subject-filters" style="display:flex; gap:0.4rem;"></div>
-            </div>
-
-            <div class="chip-row">
-                <span class="chip-label">Klas</span>
-                <div id="class-filters" style="display:flex; gap:0.4rem;"></div>
-            </div>
+      <div class="header-right">
+        <div class="stats-pill">
+          <div>
+            <span class="stat-label">Lesuren</span>
+            <span id="stat-hours" class="stat-val">0 uur</span>
+          </div>
+          <div style="width:1px; height:22px; background:#374151;"></div>
+          <div>
+            <span class="stat-label">Ingevuld</span>
+            <span id="stat-progress" class="stat-val yellow">0 / 0</span>
+          </div>
         </div>
+
+        <button type="button" class="btn-current-week" onclick="jumpToCurrentWeek(true)">
+          <span>Huidige week</span>
+        </button>
+
+        <button type="button" class="btn-header-dark" onclick="openModal()">
+          <span>+ Extra</span>
+        </button>
+
+        <button type="button" class="btn-header-dark" onclick="exportExcel()" title="Exporteer de planning naar een Excel bestand">
+          <span>Exporteer Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MEESCROLLENDE & INKLAPBARE FILTERBALK
+       ========================================================= -->
+  <div class="filter-bar" id="filter-bar">
+    <div class="filter-inner">
+      <div class="filter-row-top">
+        <div class="view-switch">
+          <button type="button" id="btn-view-year" class="view-btn active" onclick="setView('year')">Jaaroverzicht (48 weken)</button>
+          <button type="button" id="btn-view-focus" class="view-btn" onclick="setView('focus')">Lesweek Focus</button>
+        </div>
+
+        <div class="search-controls">
+          <input type="text" id="search-input" class="input-control" oninput="renderApp()" placeholder="Zoek op onderwerp of notitie...">
+          <select id="period-select" class="input-control" onchange="jumpToPeriod(this.value)">
+            <option value="all">Alle periodes (Wk 36 t/m 35)</option>
+            <option value="P1">Periode 1 (Wk 36 t/m 45)</option>
+            <option value="P2">Periode 2 (Wk 46 t/m 3)</option>
+            <option value="P3">Periode 3 (Wk 4 t/m 13)</option>
+            <option value="P4">Periode 4 (Wk 14 t/m 23)</option>
+            <option value="P5">Periode 5 &amp; Zomer (Wk 24 t/m 35)</option>
+          </select>
+          <button type="button" id="btn-toggle-filters" class="btn-filter-toggle" onclick="toggleFilterChips()">
+            <span id="toggle-filters-text">Filters verbergen</span>
+            <span id="active-filter-count" class="filter-count-badge hidden">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="filter-chips-wrapper" class="filter-chips-wrapper">
+        <div class="chip-row">
+          <span class="chip-label">Vak</span>
+          <div id="subject-filters" style="display:flex; gap:0.4rem;"></div>
+        </div>
+
+        <div class="chip-row">
+          <span class="chip-label">Klas</span>
+          <div id="class-filters" style="display:flex; gap:0.4rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HOOFDCONTENT
+       ========================================================= -->
+  <main class="main-container">
+    <div id="focus-bar" class="focus-bar hidden">
+      <div class="focus-nav-group">
+        <button type="button" class="btn-mini" onclick="changeFocusWeek(-1)">← Vorige</button>
+        <div>
+          <strong id="focus-title" style="font-size:1rem;">Week 36</strong>
+          <div id="focus-dates" style="font-size:0.78rem; color:var(--text-muted);">31 aug – 4 sep 2026</div>
+        </div>
+        <button type="button" class="btn-mini" onclick="changeFocusWeek(1)">Volgende →</button>
+      </div>
+      <select id="focus-week-select" class="input-control" onchange="selectFocusWeek(parseInt(this.value, 10))"></select>
     </div>
 
-    <!-- =========================================================
-         HOOFDCONTENT
-         ========================================================= -->
-    <main class="main-container">
-        <div id="focus-bar" class="focus-bar hidden">
-            <div class="focus-nav-group">
-                <button type="button" class="btn-mini" onclick="changeFocusWeek(-1)">← Vorige</button>
-                <div>
-                    <strong id="focus-title" style="font-size:1rem;">Week 36</strong>
-                    <div id="focus-dates" style="font-size:0.78rem; color:var(--text-muted);">31 aug – 4 sep 2026</div>
-                </div>
-                <button type="button" class="btn-mini" onclick="changeFocusWeek(1)">Volgende →</button>
-            </div>
-            <select id="focus-week-select" class="input-control" onchange="selectFocusWeek(parseInt(this.value, 10))"></select>
-        </div>
+    <div id="planner-container"></div>
+  </main>
 
-        <div id="planner-container"></div>
-    </main>
-
-    <footer>
-        <div class="footer-inner">
-            <span><strong>Jaarplanner 2026-2027</strong> • Noorderpoort Stadskanaal • Onderdeel van ReJo Edu</span>
-            <span>Wijzigingen worden automatisch in Supabase en je browser opgeslagen</span>
-        </div>
-    </footer>
-
-    <!-- =========================================================
-         LES BEWERKEN MODAL
-         ========================================================= -->
-    <div id="lesson-modal" class="modal-backdrop hidden">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h3 id="modal-title">Lesblok bewerken</h3>
-                <button type="button" onclick="closeModal()" style="background:none; border:none; color:#9CA3AF; font-size:1.3rem; cursor:pointer;">&times;</button>
-            </div>
-
-            <form id="lesson-form" onsubmit="saveLesson(event)" class="modal-body">
-                <input type="hidden" id="edit-id">
-
-                <div class="form-grid-2">
-                    <div class="field">
-                        <label for="form-week">Lesweek</label>
-                        <select id="form-week" required></select>
-                    </div>
-                    <div class="field">
-                        <label for="form-day">Lesdag</label>
-                        <select id="form-day" required>
-                            <option value="ma">Maandag</option>
-                            <option value="wo">Woensdag</option>
-                            <option value="vr">Vrijdag</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-grid-2">
-                    <div class="field">
-                        <label for="form-subject">Vak</label>
-                        <select id="form-subject" required>
-                            <option value="Ondernemerstheorie">Ondernemerstheorie</option>
-                            <option value="Ondernemersvaardigheden">Ondernemersvaardigheden</option>
-                            <option value="Businessmodel">Businessmodel</option>
-                            <option value="Keuzedeel">Keuzedeel</option>
-                            <option value="Project">Project</option>
-                            <option value="Algemeen">Algemeen</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="form-time">Tijdslot</label>
-                        <input type="text" id="form-time" placeholder="12:40 - 13:30">
-                    </div>
-                </div>
-
-                <div class="form-grid-2">
-                    <div class="field">
-                        <label for="form-hours">Aantal lesuren</label>
-                        <select id="form-hours">
-                            <option value="1">1 lesuur</option>
-                            <option value="2">2 lesuren</option>
-                            <option value="0">0 lesuren</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="form-status">Status</label>
-                        <select id="form-status">
-                            <option value="open">Nog invullen</option>
-                            <option value="prepared">Voorbereid</option>
-                            <option value="done">Gegeven</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="field">
-                    <label>Klassen</label>
-                    <div id="form-classes" class="class-checkboxes"></div>
-                </div>
-
-                <div class="field">
-                    <label for="form-title">Lesonderwerp / Thema</label>
-                    <input type="text" id="form-title" placeholder="Bijv. Doelgroep bepalen of Gastles">
-                </div>
-
-                <div class="field">
-                    <label for="form-note">Notities of benodigdheden</label>
-                    <textarea id="form-note" rows="2" placeholder="Korte toelichting voor deze les..."></textarea>
-                </div>
-
-                <div class="field">
-                    <label for="form-url">Link naar LessonUp, Itslearning of Teams</label>
-                    <input type="url" id="form-url" placeholder="https://...">
-                </div>
-
-                <div class="modal-foot" style="margin: 0.5rem -1.25rem -1.25rem;">
-                    <button type="button" id="btn-delete" class="btn-delete" onclick="deleteLesson()">Verwijderen</button>
-                    <div style="display:flex; gap:0.5rem; margin-left:auto;">
-                        <button type="button" class="btn-cancel" onclick="closeModal()">Annuleren</button>
-                        <button type="submit" class="btn-save">Opslaan</button>
-                    </div>
-                </div>
-            </form>
-        </div>
+  <footer>
+    <div class="footer-inner">
+      <span><strong>Jaarplanner 2026 2027</strong> • Noorderpoort Stadskanaal • Onderdeel van ReJo Edu</span>
+      <span>Wijzigingen worden automatisch in Supabase en je browser opgeslagen</span>
     </div>
+  </footer>
 
-    <!-- =========================================================
-         SUPABASE VERBINDING MODAL
-         ========================================================= -->
-    <div id="supabase-modal" class="modal-backdrop hidden">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h3>Supabase Koppeling (tabel: jaarplanning)</h3>
-                <button type="button" onclick="closeSupabaseModal()" style="background:none; border:none; color:#9CA3AF; font-size:1.3rem; cursor:pointer;">&times;</button>
-            </div>
+  <!-- =========================================================
+       LES & AGENDAPUNT BEWERKEN MODAL
+       ========================================================= -->
+  <div id="lesson-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">Lesblok bewerken</h3>
+        <button type="button" onclick="closeModal()" style="background:none; border:none; color:#9CA3AF; font-size:1.3rem; cursor:pointer;">&times;</button>
+      </div>
 
-            <form id="supabase-form" onsubmit="saveSupabaseConfig(event)" class="modal-body">
-                <p class="helper-note">
-                    De Supabase URL en sleutel staan standaard ingevuld voor jouw database. Klik op <strong>Nu synchroniseren</strong> om direct de actuele gegevens op te halen of te versturen.
-                </p>
+      <form id="lesson-form" onsubmit="saveLesson(event)" class="modal-body">
+        <input type="hidden" id="edit-id">
 
-                <div class="field">
-                    <label for="sb-url">Supabase Project URL</label>
-                    <input type="url" id="sb-url" placeholder="https://jouw-project.supabase.co">
-                </div>
-
-                <div class="field">
-                    <label for="sb-key">Supabase anon key</label>
-                    <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-                </div>
-
-                <div class="field">
-                    <label>SQL voor tabel jaarplanning (eenmalig uitvoeren in Supabase SQL Editor)</label>
-                    <div class="sql-snippet">create table if not exists public.jaarplanning (
-  id text primary key,
-  week_index integer not null,
-  day text not null,
-  subject text not null,
-  payload jsonb not null,
-  updated_at timestamptz default now()
-);
-alter table public.jaarplanning enable row level security;
-create policy "Toegang jaarplanning" on public.jaarplanning
-  for all using (true) with check (true);</div>
-                </div>
-
-                <div class="modal-foot" style="margin: 0.5rem -1.25rem -1.25rem;">
-                    <button type="button" class="btn-delete" onclick="resetSupabaseConfig()">Standaard herstellen</button>
-                    <div style="display:flex; gap:0.5rem; margin-left:auto;">
-                        <button type="button" class="btn-cancel" onclick="closeSupabaseModal()">Sluiten</button>
-                        <button type="submit" class="btn-save">Nu synchroniseren</button>
-                    </div>
-                </div>
-            </form>
+        <div class="field">
+          <label>Type item</label>
+          <div class="type-switch">
+            <label class="type-option" id="type-lesson-option">
+              <input type="radio" name="item-type" id="type-lesson" value="lesson" checked onchange="syncModalItemType()">
+              <span>Lesblok</span>
+            </label>
+            <label class="type-option">
+              <input type="radio" name="item-type" id="type-note" value="note" onchange="syncModalItemType()">
+              <span>Agendapunt / Notitie</span>
+            </label>
+          </div>
         </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="form-week">Lesweek</label>
+            <select id="form-week" required></select>
+          </div>
+          <div class="field">
+            <label for="form-day">Dag</label>
+            <select id="form-day" required>
+              <option value="ma">Maandag</option>
+              <option value="di">Dinsdag</option>
+              <option value="wo">Woensdag</option>
+              <option value="do">Donderdag</option>
+              <option value="vr">Vrijdag</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="lesson-fields">
+          <div class="form-grid-2" style="margin-bottom:0.85rem;">
+            <div class="field">
+              <label for="form-subject">Vak</label>
+              <select id="form-subject">
+                <option value="Ondernemerstheorie">Ondernemerstheorie</option>
+                <option value="Ondernemersvaardigheden">Ondernemersvaardigheden</option>
+                <option value="Businessmodel">Businessmodel</option>
+                <option value="Keuzedeel">Keuzedeel</option>
+                <option value="Project">Project</option>
+                <option value="Algemeen">Algemeen</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="form-time">Tijdslot</label>
+              <input type="text" id="form-time" placeholder="12:40 - 13:30">
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom:0.85rem;">
+            <div class="field">
+              <label for="form-hours">Aantal lesuren</label>
+              <select id="form-hours">
+                <option value="1">1 lesuur</option>
+                <option value="2">2 lesuren</option>
+                <option value="0">0 lesuren</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="form-status">Status</label>
+              <select id="form-status">
+                <option value="open">Nog invullen</option>
+                <option value="prepared">Voorbereid</option>
+                <option value="done">Gegeven</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Klassen</label>
+            <div id="form-classes" class="class-checkboxes"></div>
+          </div>
+        </div>
+
+        <div id="note-fields" class="hidden">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="form-note-time">Tijd of moment (optioneel)</label>
+              <input type="text" id="form-note-time" placeholder="Bijv. 10:30 of Na de les">
+            </div>
+            <div class="field">
+              <label for="form-author">Toegevoegd door (optioneel)</label>
+              <input type="text" id="form-author" placeholder="Bijv. René of Collega">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="form-title" id="label-form-title">Lesonderwerp / Thema</label>
+          <input type="text" id="form-title" placeholder="Bijv. Doelgroep bepalen of Gastles">
+        </div>
+
+        <div class="field">
+          <label for="form-note">Notities of benodigdheden</label>
+          <textarea id="form-note" rows="2" placeholder="Korte toelichting..."></textarea>
+        </div>
+
+        <div class="field" id="url-field">
+          <label for="form-url">Link naar LessonUp, Itslearning of Teams</label>
+          <input type="url" id="form-url" placeholder="https://...">
+        </div>
+
+        <div class="modal-foot" style="margin: 0.5rem -1.25rem -1.25rem;">
+          <button type="button" id="btn-delete" class="btn-delete" onclick="deleteLesson()">Verwijderen</button>
+          <div style="display:flex; gap:0.5rem; margin-left:auto;">
+            <button type="button" class="btn-cancel" onclick="closeModal()">Annuleren</button>
+            <button type="submit" class="btn-save">Opslaan</button>
+          </div>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <div id="toast" class="toast">Opgeslagen</div>
+  <div id="toast" class="toast">Opgeslagen</div>
 
-    <script>
-        // =========================================================
-        // 1. VAKKEN, KLASSEN & ROOSTER
-        // =========================================================
-        var SUBJECTS = [
-            { id: 'ALL', label: 'Alle vakken', color: '#111827', bg: '#F3F4F6', text: '#111827' },
-            { id: 'Ondernemerstheorie', label: 'Ondernemerstheorie', color: '#2563EB', bg: '#DBEAFE', text: '#1E3A8A' },
-            { id: 'Ondernemersvaardigheden', label: 'Ondernemersvaardigheden', color: '#059669', bg: '#D1FAE5', text: '#064E3B' },
-            { id: 'Businessmodel', label: 'Businessmodel', color: '#7C3AED', bg: '#EDE9FE', text: '#4C1D95' },
-            { id: 'Keuzedeel', label: 'Keuzedeel', color: '#EA580C', bg: '#FFEDD5', text: '#7C2D12' },
-            { id: 'Project', label: 'Project', color: '#D97706', bg: '#FEF3C7', text: '#78350F' },
-            { id: 'Algemeen', label: 'Algemeen', color: '#4B5563', bg: '#E5E7EB', text: '#1F2937' }
-        ];
-
-        var CLASSES = ['O6OH4', 'O5OH4', 'O4OH4', 'O6VSO', 'B6OH4', 'B6VSO'];
-
-        var TIMETABLE = [
-            { slotId: 'ma-1', day: 'ma', time: '12:40 - 13:30', hours: 1, subject: 'Ondernemerstheorie', classes: ['B6OH4', 'B6VSO'] },
-            { slotId: 'ma-2', day: 'ma', time: '13:30 - 14:20', hours: 1, subject: 'Ondernemersvaardigheden', classes: ['B6OH4', 'B6VSO'] },
-            { slotId: 'wo-1', day: 'wo', time: '09:20 - 11:20', hours: 2, subject: 'Businessmodel', classes: ['O4OH4', 'O5OH4', 'O6VSO'], defaultNote: 'Dubbel uur' },
-            { slotId: 'wo-2', day: 'wo', time: '11:20 - 12:10', hours: 1, subject: 'Ondernemerstheorie', classes: ['O6OH4'] },
-            { slotId: 'wo-3', day: 'wo', time: '12:40 - 13:30', hours: 1, subject: 'Keuzedeel', classes: ['O4OH4', 'O5OH4', 'O6VSO'] },
-            { slotId: 'wo-4', day: 'wo', time: '13:30 - 14:20', hours: 1, subject: 'Ondernemersvaardigheden', classes: ['O6OH4'] },
-            { slotId: 'wo-5', day: 'wo', time: '14:35 - 16:15', hours: 2, subject: 'Project', classes: ['O6OH4'] },
-            { slotId: 'vr-1', day: 'vr', time: '08:30 - 10:10', hours: 2, subject: 'Project', classes: ['O5OH4'] },
-            { slotId: 'vr-2', day: 'vr', time: '10:30 - 12:10', hours: 2, subject: 'Ondernemerstheorie', classes: ['O6OH4'] },
-            { slotId: 'vr-3', day: 'vr', time: '12:40 - 13:30', hours: 1, subject: 'Ondernemerstheorie', classes: ['O5OH4', 'O6VSO'] },
-            { slotId: 'vr-4', day: 'vr', time: '13:30 - 14:20', hours: 1, subject: 'Ondernemersvaardigheden', classes: ['O6OH4'] }
-        ];
-
-        var PROJECT_TOPICS = {
-            36: { title: 'Introductie Projecten (samen met Retail)', note: 'Kennismaking O6OH4, O6RM4 en O6RS3.', status: 'prepared' },
-            37: { title: 'Gastles Watson Group', note: 'Gastspreker uit de praktijk voor 1e jaars.', status: 'prepared' },
-            38: { title: 'Kickstart je stage (deel 1)', note: 'BPV-verplichting Noorderpoort, do’s en don’ts.', status: 'prepared' },
-            39: { title: 'Kickstart je stage (deel 2)', note: 'Hoe presenteer ik mezelf richting een leerbedrijf?', status: 'prepared' },
-            40: { title: 'Blokstage week 1e jaars', note: 'Geen reguliere projectles op school.', status: 'prepared' },
-            41: { title: 'Kickstart je stage (afronding)', note: 'Ervaringen blokstage delen en afronden.', status: 'prepared' },
-            43: { title: 'Excursie Assen', note: 'Praktijkbezoek met 1e jaars ondernemer en retail.', status: 'prepared' },
-            44: { title: 'De lokale ondernemer (start)', note: 'Goede interviewvragen opstellen voor ondernemer.', status: 'prepared' },
-            45: { title: 'De lokale ondernemer (veldwerk)', note: 'Interview afnemen bij een lokale ondernemer.', status: 'prepared' },
-            46: { title: 'Startshot Periode 2', note: 'Aftrap periode 2 voor projecten.', status: 'prepared' },
-            47: { title: 'Open dag Noorderpoort', note: 'Handen uit de mouwen tijdens de open dag.', status: 'prepared' },
-            48: { title: 'De lokale ondernemer (uitwerken)', note: 'Interview verwerken tot een helder verslag.', status: 'prepared' },
-            49: { title: 'De lokale ondernemer (presentaties)', note: 'Elkaar vertellen wat je hebt geleerd.', status: 'prepared' },
-            50: { title: 'Moonlightshopping', note: 'Praktijkinzet tijdens Moonlightshopping.', status: 'prepared' },
-            1:  { title: 'Social media en Stopkracht (1/4)', note: 'Doelgroep en sterke hook voor TikTok/Reel.', status: 'prepared' },
-            2:  { title: 'Social media content maken (2/4)', note: 'Short-form video opnemen.', status: 'prepared' },
-            3:  { title: 'Statische post en Story interactie (3/4)', note: 'Overtuigende caption en poll/vraagsticker.', status: 'prepared' },
-            4:  { title: 'Social media pitch en feedback (4/4)', note: 'Content beoordelen op stopkracht.', status: 'prepared' },
-            5:  { title: 'Startshot Periode 3', note: 'Nieuwe periode opstarten.', status: 'prepared' },
-            6:  { title: 'Excursie Euroborg Groningen en stad', note: 'Praktijkexcursie samen met Retail.', status: 'prepared' },
-            7:  { title: 'De Klantreis (Customer Journey)', note: 'Touchpoints uitwerken na de excursie.', status: 'prepared' },
-            9:  { title: 'Circulaire Economie (start)', note: 'Hergebruik en minder verspilling in de praktijk.', status: 'prepared' },
-            14: { title: 'Circulaire Economie (afronding)', note: 'Praktijkideeën voor een winkel of bedrijf.', status: 'prepared' },
-            15: { title: 'Blokstage week 1e jaars', note: 'Stageweek voor eerstejaars studenten.', status: 'prepared' },
-            16: { title: 'Startshot Periode 4 (BOL)', note: 'Aftrap nieuwe periode.', status: 'prepared' },
-            19: { title: 'E-commerce (start)', note: 'Werking van een webshop, betalen en retour.', status: 'prepared' },
-            20: { title: 'E-commerce (niche en doelgroep)', note: 'Scherpe niche kiezen voor een product.', status: 'prepared' },
-            24: { title: 'Voorbereiding excursie Amsterdam', note: 'Programma en groepsindeling doornemen.', status: 'prepared' },
-            25: { title: 'Excursie Amsterdam', note: 'Grote afsluitende excursie.', status: 'prepared' },
-            27: { title: 'Inhaalweek en afronding', note: 'Openstaande projectopdrachten afronden.', status: 'prepared' },
-            28: { title: 'Inhaalweek en jaarafsluiting', note: 'Laatste beoordelingen voor de zomer.', status: 'prepared' }
-        };
-
-        // =========================================================
-        // 2. KALENDER GENEREREN (2026-2027 REGIO NOORD)
-        // =========================================================
-        var MONTHS_NL = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-
-        function formatShort(d) {
-            return d.getDate() + ' ' + MONTHS_NL[d.getMonth()];
-        }
-
-        function getISOWeekNumber(dateObj) {
-            var d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-            var dayNum = d.getUTCDay() || 7;
-            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-            var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-        }
-
-        function buildSchoolWeeks() {
-            var list = [];
-            var mon = new Date(2026, 7, 31, 12, 0, 0); // Maandag 31 aug 2026
-            var lesWeekCount = 0;
-
-            for (var i = 0; i < 53; i++) {
-                var curMon = new Date(mon);
-                var curWed = new Date(mon); curWed.setDate(curMon.getDate() + 2);
-                var curFri = new Date(mon); curFri.setDate(curMon.getDate() + 4);
-                var curSun = new Date(mon); curSun.setDate(curMon.getDate() + 6);
-
-                var wkNo = getISOWeekNumber(curMon);
-                var yr = curMon.getFullYear();
-
-                if (yr === 2027 && wkNo === 36) break;
-
-                var period = 'P1';
-                if (wkNo >= 36 && wkNo <= 45) period = 'P1';
-                else if (wkNo >= 46 || wkNo <= 3) period = 'P2';
-                else if (wkNo >= 4 && wkNo <= 13) period = 'P3';
-                else if (wkNo >= 14 && wkNo <= 23) period = 'P4';
-                else period = 'P5';
-
-                var isVacation = false;
-                var vacationLabel = '';
-                if (yr === 2026 && wkNo === 42) { isVacation = true; vacationLabel = 'Herfstvakantie'; }
-                else if (yr === 2026 && (wkNo === 52 || wkNo === 53)) { isVacation = true; vacationLabel = 'Kerstvakantie'; }
-                else if (yr === 2027 && wkNo === 8) { isVacation = true; vacationLabel = 'Voorjaarsvakantie'; }
-                else if (yr === 2027 && (wkNo === 17 || wkNo === 18)) { isVacation = true; vacationLabel = 'Meivakantie'; }
-                else if (yr === 2027 && wkNo >= 29 && wkNo <= 35) { isVacation = true; vacationLabel = 'Zomervakantie'; }
-
-                if (!isVacation) lesWeekCount++;
-
-                var holidays = { ma: null, wo: null, vr: null };
-                if (yr === 2027 && wkNo === 12) holidays.vr = 'Vrij (Goede Vrijdag)';
-                if (yr === 2027 && wkNo === 13) holidays.ma = 'Vrij (Tweede Paasdag)';
-                if (yr === 2027 && wkNo === 20) holidays.ma = 'Vrij (Tweede Pinksterdag)';
-
-                var special = '';
-                if (wkNo === 36 && yr === 2026) special = 'Start schooljaar en introductie';
-                if (wkNo === 40 && yr === 2026) special = 'Blokstage week 1e jaars';
-                if (wkNo === 43 && yr === 2026) special = 'Excursie Assen (19 okt)';
-                if (wkNo === 46 && yr === 2026) special = 'Startshot Periode 2';
-                if (wkNo === 47 && yr === 2026) special = 'Open dag Noorderpoort (16 nov)';
-                if (wkNo === 50 && yr === 2026) special = 'Moonlightshopping (7 dec)';
-                if (wkNo === 5 && yr === 2027) special = 'Startshot Periode 3';
-                if (wkNo === 6 && yr === 2027) special = 'Excursie Euroborg en stad (8 feb)';
-                if (wkNo === 15 && yr === 2027) special = 'Blokstage week 1e jaars';
-                if (wkNo === 16 && yr === 2027) special = 'Startshot P4 (Ma BBL / Wo BOL)';
-                if (wkNo === 24 && yr === 2027) special = 'Voorbereiding Amsterdam';
-                if (wkNo === 25 && yr === 2027) special = 'Excursie Amsterdam (21 jun)';
-                if ((wkNo === 27 || wkNo === 28) && yr === 2027) special = 'Inhaalweek en afronding';
-
-                list.push({
-                    index: i,
-                    weekNo: wkNo,
-                    year: yr,
-                    startDate: curMon,
-                    endDate: curSun,
-                    lessonWeek: isVacation ? null : lesWeekCount,
-                    period: period,
-                    isVacation: isVacation,
-                    vacationLabel: vacationLabel,
-                    holidays: holidays,
-                    special: special,
-                    dates: {
-                        ma: formatShort(curMon),
-                        wo: formatShort(curWed),
-                        vr: formatShort(curFri),
-                        range: formatShort(curMon) + ' – ' + formatShort(curFri) + ' ' + curFri.getFullYear()
-                    }
-                });
-
-                mon.setDate(mon.getDate() + 7);
-            }
-            return list;
-        }
-
-        var SCHOOL_WEEKS = buildSchoolWeeks();
-
-        // =========================================================
-        // 3. HUIDIGE WEEK DETECTEREN & VASTE SUPABASE OPSLAG
-        // =========================================================
-        function findCurrentWeekIndex() {
-            var now = new Date();
-            var todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
-
-            for (var i = 0; i < SCHOOL_WEEKS.length; i++) {
-                var w = SCHOOL_WEEKS[i];
-                var startMid = new Date(w.startDate.getFullYear(), w.startDate.getMonth(), w.startDate.getDate(), 0, 0, 0);
-                var endMid = new Date(w.endDate.getFullYear(), w.endDate.getMonth(), w.endDate.getDate(), 23, 59, 59);
-                if (todayMid >= startMid && todayMid <= endMid) {
-                    return i;
-                }
-            }
-
-            var currentIso = getISOWeekNumber(todayMid);
-            for (var j = 0; j < SCHOOL_WEEKS.length; j++) {
-                if (SCHOOL_WEEKS[j].weekNo === currentIso) {
-                    return j;
-                }
-            }
-            return 0;
-        }
-
-        var DEFAULT_SUPABASE = {
-            url: 'https://zusxpspppahpnnwehyly.supabase.co',
-            anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1c3hwc3BwcGFocG5ud2VoeWx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDA3MzgsImV4cCI6MjExMTExNjczOH0.HPSdk62AiHW6N2OL0d6O31taAecip4Lx1BntG8o6NTQ'
-        };
-
-        var CURRENT_WEEK_INDEX = findCurrentWeekIndex();
-        var STORAGE_KEY = 'np_jaarplanner_26_27_v3';
-        var SUPABASE_CONFIG_KEY = 'np_jaarplanner_supabase_cfg_v2';
-        var SUPABASE_TABLE = 'jaarplanning';
-        var memFallback = null;
-        var lessons = [];
-        var activeSubject = 'ALL';
-        var activeClass = 'ALL';
-        var currentView = 'year';
-        var focusWeekIndex = CURRENT_WEEK_INDEX;
-        var supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
-        var syncState = 'local';
-
-        function setSyncStatus(state, customText) {
-            syncState = state;
-            var badge = document.getElementById('sync-status-badge');
-            var label = document.getElementById('sync-status-text');
-            if (!badge || !label) return;
-
-            badge.classList.remove('synced', 'local', 'error');
-            badge.classList.add(state);
-
-            if (customText) {
-                label.textContent = customText;
-                return;
-            }
-            if (state === 'synced') label.textContent = 'Gesynchroniseerd met Supabase';
-            else if (state === 'error') label.textContent = 'Foutmelding';
-            else label.textContent = 'Alleen lokaal';
-        }
-
-        function loadSupabaseConfig() {
-            var raw = null;
-            try { raw = window.localStorage.getItem(SUPABASE_CONFIG_KEY); } catch (e) {}
-            if (raw) {
-                try {
-                    var parsed = JSON.parse(raw);
-                    var savedUrl = (parsed && parsed.url ? String(parsed.url) : '').trim().replace(/\/+$/, '');
-                    var savedKey = (parsed && parsed.anonKey ? String(parsed.anonKey) : '').trim();
-                    if (savedUrl && savedKey && savedKey.indexOf('eyJ') === 0) {
-                        supabaseConfig = { url: savedUrl, anonKey: savedKey };
-                        return;
-                    }
-                } catch (e) {}
-            }
-            supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
-            persistSupabaseConfig();
-        }
-
-        function persistSupabaseConfig() {
-            var payload = JSON.stringify(supabaseConfig);
-            try { window.localStorage.setItem(SUPABASE_CONFIG_KEY, payload); } catch (e) {}
-        }
-
-        function hasSupabaseConfigured() {
-            return Boolean(supabaseConfig.url && supabaseConfig.anonKey);
-        }
-
-        function getSupabaseHeaders(preferHeader) {
-            var headers = {
-                'apikey': supabaseConfig.anonKey,
-                'Authorization': 'Bearer ' + supabaseConfig.anonKey,
-                'Content-Type': 'application/json'
-            };
-            if (preferHeader) headers['Prefer'] = preferHeader;
-            return headers;
-        }
-
-        function toSupabaseRow(lesson) {
-            return {
-                id: String(lesson.id),
-                week_index: Number(lesson.weekIndex) || 0,
-                day: String(lesson.day || ''),
-                subject: String(lesson.subject || 'Algemeen'),
-                payload: lesson,
-                updated_at: new Date().toISOString()
-            };
-        }
-
-        async function fetchLessonsFromSupabase() {
-            if (!hasSupabaseConfigured()) return null;
-            var endpoint = supabaseConfig.url + '/rest/v1/' + SUPABASE_TABLE + '?select=id,payload';
-            var response = await fetch(endpoint, {
-                method: 'GET',
-                headers: getSupabaseHeaders()
-            });
-            if (!response.ok) {
-                throw new Error('Supabase HTTP ' + response.status);
-            }
-            var rows = await response.json();
-            if (!Array.isArray(rows)) return [];
-            return rows
-                .map(function(r) { return r && r.payload ? r.payload : null; })
-                .filter(function(item) { return item && item.id; });
-        }
-
-        async function upsertLessonsToSupabase(lessonList) {
-            if (!hasSupabaseConfigured()) {
-                setSyncStatus('local');
-                return;
-            }
-            var list = Array.isArray(lessonList) ? lessonList : lessons;
-            if (!list.length) return;
-
-            var endpoint = supabaseConfig.url + '/rest/v1/' + SUPABASE_TABLE + '?on_conflict=id';
-            var rows = list.map(toSupabaseRow);
-
-            try {
-                var response = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: getSupabaseHeaders('resolution=merge-duplicates,return=minimal'),
-                    body: JSON.stringify(rows)
-                });
-                if (!response.ok) {
-                    throw new Error('Supabase HTTP ' + response.status);
-                }
-                setSyncStatus('synced');
-            } catch (err) {
-                setSyncStatus('error');
-                showToast('Foutmelding bij synchroniseren met Supabase');
-            }
-        }
-
-        async function deleteLessonFromSupabase(lessonId) {
-            if (!hasSupabaseConfigured() || !lessonId) return;
-            var endpoint = supabaseConfig.url + '/rest/v1/' + SUPABASE_TABLE + '?id=eq.' + encodeURIComponent(String(lessonId));
-            try {
-                var response = await fetch(endpoint, {
-                    method: 'DELETE',
-                    headers: getSupabaseHeaders('return=minimal')
-                });
-                if (!response.ok) {
-                    throw new Error('Supabase HTTP ' + response.status);
-                }
-                setSyncStatus('synced');
-            } catch (err) {
-                setSyncStatus('error');
-                showToast('Foutmelding bij verwijderen in Supabase');
-            }
-        }
-
-        function openSupabaseModal() {
-            document.getElementById('sb-url').value = supabaseConfig.url || '';
-            document.getElementById('sb-key').value = supabaseConfig.anonKey || '';
-            document.getElementById('supabase-modal').classList.remove('hidden');
-        }
-
-        function closeSupabaseModal() {
-            document.getElementById('supabase-modal').classList.add('hidden');
-        }
-
-        async function saveSupabaseConfig(e) {
-            if (e) e.preventDefault();
-            supabaseConfig = {
-                url: (document.getElementById('sb-url').value || '').trim().replace(/\/+$/, ''),
-                anonKey: (document.getElementById('sb-key').value || '').trim()
-            };
-            persistSupabaseConfig();
-            closeSupabaseModal();
-
-            if (!hasSupabaseConfigured()) {
-                setSyncStatus('local');
-                showToast('Alleen lokale opslag actief');
-                return;
-            }
-
-            setSyncStatus('local', 'Synchroniseren...');
-            try {
-                var remoteLessons = await fetchLessonsFromSupabase();
-                if (remoteLessons && remoteLessons.length > 0) {
-                    lessons = remoteLessons;
-                    writeLocalLessons(lessons);
-                    renderApp();
-                    setSyncStatus('synced');
-                    showToast('Gesynchroniseerd met Supabase');
-                } else {
-                    await upsertLessonsToSupabase(lessons);
-                    showToast('Lesblokken naar Supabase verzonden');
-                }
-            } catch (err) {
-                setSyncStatus('error');
-                showToast('Foutmelding bij verbinden met Supabase');
-            }
-        }
-
-        function resetSupabaseConfig() {
-            supabaseConfig = { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey };
-            persistSupabaseConfig();
-            document.getElementById('sb-url').value = supabaseConfig.url;
-            document.getElementById('sb-key').value = supabaseConfig.anonKey;
-            saveSupabaseConfig();
-        }
-
-        function writeLocalLessons(list) {
-            var str = JSON.stringify(list);
-            memFallback = str;
-            try { window.localStorage.setItem(STORAGE_KEY, str); } catch (e) {}
-        }
-
-        function generateDefaultLessons() {
-            var arr = [];
-            var seq = 1;
-            SCHOOL_WEEKS.forEach(function(w) {
-                if (w.isVacation) return;
-                TIMETABLE.forEach(function(slot) {
-                    if (w.holidays[slot.day]) return;
-                    var title = '';
-                    var note = slot.defaultNote || '';
-                    var status = 'open';
-
-                    if (slot.slotId === 'wo-5' && PROJECT_TOPICS[w.weekNo]) {
-                        title = PROJECT_TOPICS[w.weekNo].title;
-                        note = PROJECT_TOPICS[w.weekNo].note;
-                        status = PROJECT_TOPICS[w.weekNo].status;
-                    }
-                    if (w.weekNo === 16 && w.year === 2027 && slot.slotId === 'ma-1') {
-                        title = 'Startshot Periode 4 (BBL)';
-                        status = 'prepared';
-                    }
-
-                    arr.push({
-                        id: 'les-' + w.index + '-' + slot.slotId + '-' + (seq++),
-                        weekIndex: w.index,
-                        slotId: slot.slotId,
-                        day: slot.day,
-                        time: slot.time,
-                        hours: slot.hours,
-                        subject: slot.subject,
-                        classes: slot.classes.slice(),
-                        title: title,
-                        note: note,
-                        url: '',
-                        status: status
-                    });
-                });
-            });
-            return arr;
-        }
-
-        function loadLessons() {
-            var raw = null;
-            try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (e) { raw = memFallback; }
-            if (raw) {
-                try {
-                    lessons = JSON.parse(raw);
-                    return;
-                } catch (e) {}
-            }
-            lessons = generateDefaultLessons();
-            writeLocalLessons(lessons);
-        }
-
-        function saveLessons(notify, changedItems) {
-            writeLocalLessons(lessons);
-            if (notify) showToast('Wijzigingen opgeslagen');
-
-            if (hasSupabaseConfigured()) {
-                var itemsToSync = Array.isArray(changedItems) && changedItems.length > 0 ? changedItems : lessons;
-                upsertLessonsToSupabase(itemsToSync);
-            } else {
-                setSyncStatus('local');
-            }
-        }
-
-        // =========================================================
-        // 4. SPRING NAAR HUIDIGE WEEK (DIRECT BIJ OPENEN & KNOP)
-        // =========================================================
-        function jumpToCurrentWeek(withToast) {
-            CURRENT_WEEK_INDEX = findCurrentWeekIndex();
-            focusWeekIndex = CURRENT_WEEK_INDEX;
-
-            if (currentView === 'focus') {
-                renderFocusView();
-            } else {
-                var periodSel = document.getElementById('period-select');
-                if (periodSel && periodSel.value !== 'all') {
-                    periodSel.value = 'all';
-                    renderYearView();
-                }
-                var el = document.getElementById('week-card-' + CURRENT_WEEK_INDEX);
-                if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }
-
-            if (withToast) {
-                var curW = SCHOOL_WEEKS[CURRENT_WEEK_INDEX];
-                showToast('In beeld week ' + curW.weekNo + ' (' + curW.dates.range + ')');
-            }
-        }
-
-        // =========================================================
-        // 5. FILTERS & WEERGAVES RENDEREN
-        // =========================================================
-        function esc(s) {
-            return String(s || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function getSubjectMeta(id) {
-            for (var i = 0; i < SUBJECTS.length; i++) {
-                if (SUBJECTS[i].id === id) return SUBJECTS[i];
-            }
-            return SUBJECTS[SUBJECTS.length - 1];
-        }
-
-        function renderFilterChips() {
-            var subjEl = document.getElementById('subject-filters');
-            subjEl.innerHTML = SUBJECTS.map(function(s) {
-                var active = activeSubject === s.id;
-                var style = active
-                    ? 'background:' + s.color + '; color:#FFFFFF; border-color:' + s.color + ';'
-                    : '';
-                return '<button type="button" class="filter-chip" style="' + style + '" onclick="setSubject(\'' + s.id + '\')">' + esc(s.label) + '</button>';
-            }).join('');
-
-            var clsEl = document.getElementById('class-filters');
-            var allCls = ['ALL'].concat(CLASSES);
-            clsEl.innerHTML = allCls.map(function(c) {
-                var label = c === 'ALL' ? 'Alle klassen' : c;
-                var clsName = activeClass === c ? 'filter-chip active-class' : 'filter-chip';
-                return '<button type="button" class="' + clsName + '" onclick="setClass(\'' + c + '\')">' + esc(label) + '</button>';
-            }).join('');
-        }
-
-        function setSubject(id) {
-            activeSubject = id;
-            renderFilterChips();
-            renderApp();
-        }
-
-        function setClass(id) {
-            activeClass = id;
-            renderFilterChips();
-            renderApp();
-        }
-
-        function setView(view) {
-            currentView = view;
-            document.getElementById('btn-view-year').className = view === 'year' ? 'view-btn active' : 'view-btn';
-            document.getElementById('btn-view-focus').className = view === 'focus' ? 'view-btn active' : 'view-btn';
-            var focusBar = document.getElementById('focus-bar');
-            if (view === 'focus') focusBar.classList.remove('hidden');
-            else focusBar.classList.add('hidden');
-            renderApp();
-        }
-
-        function jumpToPeriod(period) {
-            if (currentView === 'focus') setView('year');
-            renderApp();
-            if (period !== 'all') {
-                var sec = document.getElementById('period-' + period);
-                if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-
-        function matchesFilter(lesson) {
-            var q = (document.getElementById('search-input').value || '').toLowerCase().trim();
-            var per = document.getElementById('period-select').value;
-
-            if (per !== 'all') {
-                var wk = SCHOOL_WEEKS[lesson.weekIndex];
-                if (!wk || wk.period !== per) return false;
-            }
-            if (activeSubject !== 'ALL' && lesson.subject !== activeSubject) return false;
-            if (activeClass !== 'ALL' && (!lesson.classes || lesson.classes.indexOf(activeClass) === -1)) return false;
-
-            if (q) {
-                var hay = [lesson.title, lesson.note, lesson.subject, (lesson.classes || []).join(' ')].join(' ').toLowerCase();
-                if (hay.indexOf(q) === -1) return false;
-            }
-            return true;
-        }
-
-        function updateStats() {
-            var filtered = lessons.filter(matchesFilter);
-            var hrs = 0;
-            var filled = 0;
-            filtered.forEach(function(l) {
-                hrs += Number(l.hours) || 0;
-                if ((l.title && l.title.trim() !== '') || l.status === 'prepared' || l.status === 'done') {
-                    filled++;
-                }
-            });
-            document.getElementById('stat-hours').textContent = hrs + ' uur';
-            document.getElementById('stat-progress').textContent = filled + ' / ' + filtered.length;
-        }
-
-        function renderApp() {
-            updateStats();
-            if (currentView === 'year') renderYearView();
-            else renderFocusView();
-        }
-
-        // =========================================================
-        // 6. JAAROVERZICHT & FOCUS WEERGAVE
-        // =========================================================
-        function renderYearView() {
-            var container = document.getElementById('planner-container');
-            var selectedPeriod = document.getElementById('period-select').value;
-            var q = (document.getElementById('search-input').value || '').toLowerCase().trim();
-
-            var periodTitles = {
-                P1: 'Periode 1 • Week 36 t/m 45 (Aug – Nov 2026)',
-                P2: 'Periode 2 • Week 46 t/m 3 (Nov 2026 – Jan 2027)',
-                P3: 'Periode 3 • Week 4 t/m 13 (Jan – Apr 2027)',
-                P4: 'Periode 4 • Week 14 t/m 23 (Apr – Jun 2027)',
-                P5: 'Periode 5 en Zomer • Week 24 t/m 35 (Jun – Sep 2027)'
-            };
-
-            var periods = selectedPeriod === 'all' ? ['P1', 'P2', 'P3', 'P4', 'P5'] : [selectedPeriod];
-            var html = '';
-
-            periods.forEach(function(pKey) {
-                var weeks = SCHOOL_WEEKS.filter(function(w) { return w.period === pKey; });
-                html += '<section id="period-' + pKey + '" class="period-section">';
-                html += '<div class="period-header"><span class="period-tag">' + pKey + '</span><h2>' + periodTitles[pKey] + '</h2></div>';
-                html += '<div class="weeks-list">';
-
-                weeks.forEach(function(w) {
-                    var isCurrent = (w.index === CURRENT_WEEK_INDEX);
-                    var wkLessons = lessons.filter(function(l) { return l.weekIndex === w.index && matchesFilter(l); });
-
-                    if (q && wkLessons.length === 0 && !w.isVacation && !isCurrent) return;
-
-                    if (w.isVacation) {
-                        html += '<div id="week-card-' + w.index + '" class="vacation-card' + (isCurrent ? ' is-current-week' : '') + '">' +
-                            '<div style="display:flex; align-items:center; gap:0.5rem;">' +
-                                '<span class="wk-num">Week ' + w.weekNo + '</span>' +
-                                (isCurrent ? '<span class="current-week-pill">Huidige week</span>' : '') +
-                                '<strong>' + esc(w.vacationLabel) + '</strong>' +
-                            '</div>' +
-                            '<span style="font-size:0.78rem; font-weight:700; color:#92400E;">' + esc(w.dates.range) + '</span>' +
-                        '</div>';
-                        return;
-                    }
-
-                    html += '<div id="week-card-' + w.index + '" class="week-card' + (isCurrent ? ' is-current-week' : '') + '">';
-                    html += '<div class="week-card-head">' +
-                        '<div class="week-badges">' +
-                            '<span class="wk-num">Wk ' + w.weekNo + '</span>' +
-                            '<span class="leswk-num">Leswk ' + w.lessonWeek + '</span>' +
-                            (isCurrent ? '<span class="current-week-pill">Huidige week</span>' : '') +
-                            '<span class="wk-date-range">' + esc(w.dates.range) + '</span>' +
-                            (w.special ? '<span class="special-pill">' + esc(w.special) + '</span>' : '') +
-                        '</div>' +
-                        '<div class="week-actions">' +
-                            '<button type="button" class="btn-mini" onclick="openFocusWeek(' + w.index + ')">Weekfocus</button>' +
-                            '<button type="button" class="btn-mini" onclick="openModal(' + w.index + ', \'wo\')">+ Extra</button>' +
-                        '</div>' +
-                    '</div>';
-
-                    html += '<div class="days-grid">' +
-                        renderDayCol(w, 'ma', 'Maandag', w.dates.ma, wkLessons) +
-                        renderDayCol(w, 'wo', 'Woensdag', w.dates.wo, wkLessons) +
-                        renderDayCol(w, 'vr', 'Vrijdag', w.dates.vr, wkLessons) +
-                    '</div>';
-
-                    html += '</div>';
-                });
-
-                html += '</div></section>';
-            });
-
-            container.innerHTML = html;
-        }
-
-        function renderDayCol(week, dayKey, dayName, dateStr, wkLessons) {
-            if (week.holidays[dayKey]) {
-                return '<div class="day-col holiday-col">' +
-                    '<div class="day-head"><span>' + dayName + '<span class="day-date">' + esc(dateStr) + '</span></span></div>' +
-                    '<div class="holiday-notice">' + esc(week.holidays[dayKey]) + '</div>' +
-                '</div>';
-            }
-
-            var dayLessons = wkLessons
-                .filter(function(l) { return l.day === dayKey; })
-                .sort(function(a, b) { return (a.time || '').localeCompare(b.time || ''); });
-
-            var cardsHtml = dayLessons.length === 0
-                ? '<div style="font-size:0.75rem; color:#9CA3AF; font-style:italic; padding:0.4rem 0;">Geen lessen binnen filter</div>'
-                : dayLessons.map(renderLessonCard).join('');
-
-            return '<div class="day-col">' +
-                '<div class="day-head">' +
-                    '<span>' + dayName + '<span class="day-date">' + esc(dateStr) + '</span></span>' +
-                    '<button type="button" class="icon-btn" onclick="openModal(' + week.index + ', \'' + dayKey + '\')" title="Extra activiteit">+</button>' +
-                '</div>' +
-                '<div class="lessons-stack">' + cardsHtml + '</div>' +
-            '</div>';
-        }
-
-        function renderLessonCard(les) {
-            var meta = getSubjectMeta(les.subject);
-            var hasTitle = les.title && les.title.trim() !== '';
-            var dotColor = les.status === 'done' ? '#10B981' : ((les.status === 'prepared' || hasTitle) ? '#FFD100' : '#D1D5DB');
-
-            var clsBadges = (les.classes || []).map(function(c) {
-                return '<span class="cls-badge">' + esc(c) + '</span>';
-            }).join('');
-
-            var titleHtml = hasTitle
-                ? '<div class="lesson-title" onclick="editLesson(\'' + les.id + '\')">' + esc(les.title) + '</div>'
-                : '<div class="lesson-placeholder" onclick="editLesson(\'' + les.id + '\')">Klik om onderwerp in te vullen...</div>';
-
-            return '<div class="lesson-card" style="border-left-color:' + meta.color + ';">' +
-                '<div class="lesson-top">' +
-                    '<span><span class="status-dot" style="background:' + dotColor + ';"></span>' + esc(les.time || '') + (les.hours === 2 ? ' (2u)' : '') + '</span>' +
-                    '<div class="lesson-actions">' +
-                        '<button type="button" class="icon-btn" onclick="copyToNextWeek(\'' + les.id + '\')" title="Zet door naar volgende lesweek">Doorzetten</button>' +
-                        '<button type="button" class="icon-btn" onclick="editLesson(\'' + les.id + '\')" title="Bewerken">Bewerk</button>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="badges-wrap">' +
-                    '<span class="subj-badge" style="background:' + meta.bg + '; color:' + meta.text + ';">' + esc(les.subject) + '</span>' +
-                    clsBadges +
-                '</div>' +
-                titleHtml +
-                (les.note ? '<div class="lesson-note">' + esc(les.note) + '</div>' : '') +
-                (les.url ? '<a class="lesson-link" href="' + esc(les.url) + '" target="_blank" rel="noopener noreferrer">Open lesmateriaal ↗</a>' : '') +
-            '</div>';
-        }
-
-        function renderFocusView() {
-            var w = SCHOOL_WEEKS[focusWeekIndex];
-            var isCurrent = (w.index === CURRENT_WEEK_INDEX);
-            document.getElementById('focus-title').innerHTML = (w.isVacation ? 'Week ' + w.weekNo + ' • ' + esc(w.vacationLabel) : 'Week ' + w.weekNo + ' • Lesweek ' + w.lessonWeek) +
-                (isCurrent ? ' <span class="current-week-pill" style="margin-left:0.4rem;">Huidige week</span>' : '');
-            document.getElementById('focus-dates').textContent = w.dates.range + ' (' + w.period + ')';
-            document.getElementById('focus-week-select').value = focusWeekIndex;
-
-            var container = document.getElementById('planner-container');
-            if (w.isVacation) {
-                container.innerHTML = '<div class="vacation-card" style="padding:2rem; justify-content:center; text-align:center;"><div><h3>' + esc(w.vacationLabel) + '</h3><p>' + esc(w.dates.range) + '</p></div></div>';
-                return;
-            }
-
-            var wkLessons = lessons.filter(function(l) { return l.weekIndex === w.index && matchesFilter(l); });
-            container.innerHTML = '<div class="week-card' + (isCurrent ? ' is-current-week' : '') + '">' +
-                '<div class="days-grid">' +
-                    renderDayCol(w, 'ma', 'Maandag', w.dates.ma, wkLessons) +
-                    renderDayCol(w, 'wo', 'Woensdag', w.dates.wo, wkLessons) +
-                    renderDayCol(w, 'vr', 'Vrijdag', w.dates.vr, wkLessons) +
-                '</div>' +
-            '</div>';
-        }
-
-        function openFocusWeek(idx) {
-            focusWeekIndex = idx;
-            setView('focus');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function changeFocusWeek(delta) {
-            var next = focusWeekIndex + delta;
-            if (next >= 0 && next < SCHOOL_WEEKS.length) {
-                focusWeekIndex = next;
-                renderFocusView();
-            }
-        }
-
-        function selectFocusWeek(idx) {
-            focusWeekIndex = idx;
-            renderFocusView();
-        }
-
-        // =========================================================
-        // 7. DOORSCHUIVEN & BEWERKEN MODAL
-        // =========================================================
-        function copyToNextWeek(id) {
-            var src = lessons.find(function(l) { return l.id === id; });
-            if (!src) return;
-
-            var targetIdx = src.weekIndex + 1;
-            while (targetIdx < SCHOOL_WEEKS.length) {
-                var cand = SCHOOL_WEEKS[targetIdx];
-                if (!cand.isVacation && !cand.holidays[src.day]) break;
-                targetIdx++;
-            }
-
-            if (targetIdx >= SCHOOL_WEEKS.length) {
-                showToast('Einde van schooljaar bereikt');
-                return;
-            }
-
-            var targetLesson = null;
-            var existing = lessons.find(function(l) {
-                return l.weekIndex === targetIdx && l.day === src.day && (src.slotId ? l.slotId === src.slotId : l.subject === src.subject);
-            });
-
-            if (existing) {
-                existing.title = src.title;
-                existing.note = src.note;
-                existing.url = src.url;
-                existing.status = src.status === 'done' ? 'prepared' : src.status;
-                targetLesson = existing;
-            } else {
-                targetLesson = {
-                    id: 'les-' + Date.now(),
-                    weekIndex: targetIdx,
-                    day: src.day,
-                    time: src.time,
-                    hours: src.hours,
-                    subject: src.subject,
-                    classes: src.classes.slice(),
-                    title: src.title,
-                    note: src.note,
-                    url: src.url,
-                    status: 'prepared'
-                };
-                lessons.push(targetLesson);
-            }
-
-            saveLessons(false, [targetLesson]);
-            renderApp();
-            showToast('Doorgezet naar week ' + SCHOOL_WEEKS[targetIdx].weekNo);
-        }
-
-        function openModal(wkIdx, dayKey) {
-            document.getElementById('lesson-form').reset();
-            document.getElementById('edit-id').value = '';
-            document.getElementById('modal-title').textContent = 'Extra les of activiteit';
-            document.getElementById('btn-delete').style.display = 'none';
-            document.getElementById('form-week').value = (wkIdx !== undefined && wkIdx !== null) ? wkIdx : CURRENT_WEEK_INDEX;
-            document.getElementById('form-day').value = dayKey || 'wo';
-            document.getElementById('form-status').value = 'prepared';
-
-            var cbs = document.querySelectorAll('input[name="cls-cb"]');
-            cbs.forEach(function(cb) { cb.checked = (activeClass !== 'ALL' && cb.value === activeClass); });
-
-            document.getElementById('lesson-modal').classList.remove('hidden');
-        }
-
-        function editLesson(id) {
-            var les = lessons.find(function(l) { return l.id === id; });
-            if (!les) return;
-
-            document.getElementById('edit-id').value = les.id;
-            document.getElementById('modal-title').textContent = 'Lesblok bewerken';
-            document.getElementById('btn-delete').style.display = 'inline-block';
-            document.getElementById('form-week').value = les.weekIndex;
-            document.getElementById('form-day').value = les.day;
-            document.getElementById('form-subject').value = les.subject;
-            document.getElementById('form-time').value = les.time || '';
-            document.getElementById('form-hours').value = String(les.hours !== undefined ? les.hours : 1);
-            document.getElementById('form-status').value = les.status || 'open';
-            document.getElementById('form-title').value = les.title || '';
-            document.getElementById('form-note').value = les.note || '';
-            document.getElementById('form-url').value = les.url || '';
-
-            var cbs = document.querySelectorAll('input[name="cls-cb"]');
-            cbs.forEach(function(cb) { cb.checked = (les.classes || []).indexOf(cb.value) !== -1; });
-
-            document.getElementById('lesson-modal').classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('lesson-modal').classList.add('hidden');
-        }
-
-        function saveLesson(e) {
-            e.preventDefault();
-            var id = document.getElementById('edit-id').value;
-            var selectedCls = [];
-            document.querySelectorAll('input[name="cls-cb"]:checked').forEach(function(cb) { selectedCls.push(cb.value); });
-
-            var data = {
-                weekIndex: parseInt(document.getElementById('form-week').value, 10),
-                day: document.getElementById('form-day').value,
-                subject: document.getElementById('form-subject').value,
-                time: document.getElementById('form-time').value.trim(),
-                hours: parseInt(document.getElementById('form-hours').value, 10) || 0,
-                status: document.getElementById('form-status').value,
-                classes: selectedCls,
-                title: document.getElementById('form-title').value.trim(),
-                note: document.getElementById('form-note').value.trim(),
-                url: document.getElementById('form-url').value.trim()
-            };
-
-            var savedRecord = null;
-            if (id) {
-                var idx = lessons.findIndex(function(l) { return l.id === id; });
-                if (idx !== -1) {
-                    for (var k in data) lessons[idx][k] = data[k];
-                    savedRecord = lessons[idx];
-                }
-            } else {
-                data.id = 'les-' + Date.now();
-                lessons.push(data);
-                savedRecord = data;
-            }
-
-            saveLessons(true, savedRecord ? [savedRecord] : lessons);
-            closeModal();
-            renderApp();
-        }
-
-        function deleteLesson() {
-            var id = document.getElementById('edit-id').value;
-            if (!id) return;
-            lessons = lessons.filter(function(l) { return l.id !== id; });
-            writeLocalLessons(lessons);
-            deleteLessonFromSupabase(id);
-            closeModal();
-            renderApp();
-            showToast('Lesblok verwijderd');
-        }
-
-        function exportBackup() {
-            var blob = new Blob([JSON.stringify(lessons, null, 2)], { type: 'application/json' });
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement('a');
-            a.href = url;
-            a.download = 'jaarplanner-2026-2027-backup.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Backup gedownload');
-        }
-
-        function showToast(msg) {
-            var el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.add('show');
-            setTimeout(function() { el.classList.remove('show'); }, 2400);
-        }
-
-        // =========================================================
-        // 8. INITIALISATIE BIJ LADEN
-        // =========================================================
-        async function init() {
-            loadSupabaseConfig();
-            loadLessons();
-            setSyncStatus('local', 'Verbinden...');
-            renderFilterChips();
-
-            var opts = SCHOOL_WEEKS.map(function(w) {
-                var lbl = w.isVacation
-                    ? 'Week ' + w.weekNo + ' (' + w.dates.range + ') - ' + w.vacationLabel
-                    : 'Week ' + w.weekNo + ' - Lesweek ' + w.lessonWeek + ' (' + w.dates.range + ')';
-                return '<option value="' + w.index + '">' + esc(lbl) + '</option>';
-            }).join('');
-            document.getElementById('form-week').innerHTML = opts;
-            document.getElementById('focus-week-select').innerHTML = opts;
-
-            document.getElementById('form-classes').innerHTML = CLASSES.map(function(c) {
-                return '<label class="cls-check-label"><input type="checkbox" name="cls-cb" value="' + c + '"><span>' + c + '</span></label>';
-            }).join('');
-
-            var activeW = SCHOOL_WEEKS[CURRENT_WEEK_INDEX];
-            document.getElementById('header-active-week').textContent = 'Actieve week ' + activeW.weekNo + ' (' + activeW.dates.range + ')';
-
-            renderApp();
-
-            if (hasSupabaseConfigured()) {
-                try {
-                    var remoteLessons = await fetchLessonsFromSupabase();
-                    if (remoteLessons && remoteLessons.length > 0) {
-                        lessons = remoteLessons;
-                        writeLocalLessons(lessons);
-                        renderApp();
-                    } else if (lessons && lessons.length > 0) {
-                        await upsertLessonsToSupabase(lessons);
-                    }
-                    setSyncStatus('synced');
-                } catch (err) {
-                    setSyncStatus('error');
-                }
-            }
-
-            setTimeout(function() {
-                var el = document.getElementById('week-card-' + CURRENT_WEEK_INDEX);
-                if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }, 120);
-        }
-
-        init();
-    </script>
+  <script src="js/jaarplanner.js"></script>
 </body>
 </html>
